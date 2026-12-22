@@ -30,10 +30,11 @@ app.use((_req, res, next) => {
 });
 
 // Sliding-Window Rate Limiter
-const rateBuckets = new Map();
 function rateLimit(maxRequests, windowMs) {
+  // Each mounted limiter needs its own history; Express strips the mount path from req.path.
+  const rateBuckets = new Map();
   return (req, res, next) => {
-    const key = `${req.ip}:${req.path.startsWith('/api/auth') ? 'auth' : 'api'}`;
+    const key = req.ip;
     const now = Date.now();
     const hits = (rateBuckets.get(key) || []).filter((ts) => now - ts < windowMs);
     if (hits.length >= maxRequests) {
@@ -1513,14 +1514,38 @@ app.post('/api/posts/:id/like', requireAuth, (req, res) => {
   res.json(post);
 });
 
+// Assign IDs once, including archived posts so restoring a post preserves its threads.
+function ensureCommentIds() {
+  const db = readDB();
+  let changed = false;
+  for (const post of [...(db.posts || []), ...(db.deletedPosts || [])]) {
+    const ids = new Set();
+    for (const comment of post.comments || []) {
+      if (!comment.id || ids.has(comment.id)) {
+        comment.id = crypto.randomUUID();
+        changed = true;
+      }
+      ids.add(comment.id);
+    }
+  }
+  if (changed) writeDB(db);
+}
+ensureCommentIds();
+
 app.post('/api/posts/:id/comment', requireAuth, (req, res) => {
-  const text = String(req.body.text || '').trim();
+  const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
   if (!text) return res.status(400).json({ error: 'comment text is required.' });
   const db = readDB();
   const post = (db.posts || []).find((p) => p.id === req.params.id);
   if (!post) return res.status(404).json({ error: 'Post not found.' });
   post.comments = post.comments || [];
+  const parentId = req.body.parentId;
+  if (parentId != null && !post.comments.some(c => c.id === parentId)) {
+    return res.status(404).json({ error: 'Parent comment not found.' });
+  }
   post.comments.push({
+    id: crypto.randomUUID(),
+    ...(parentId ? { parentId } : {}),
     userId: req.user.id,
     user: req.user.name,
     text,
@@ -1529,6 +1554,38 @@ app.post('/api/posts/:id/comment', requireAuth, (req, res) => {
   writeDB(db);
   res.status(201).json(post);
 });
+
+function changeComment(req, res) {
+  const db = readDB();
+  const post = (db.posts || []).find(p => p.id === req.params.id);
+  const comments = post?.comments || [];
+  const index = comments.findIndex(c => c.id === req.params.commentId);
+  if (index < 0) return res.status(404).json({ error: 'Comment not found.' });
+  const comment = comments[index];
+  const author = comment.userId === req.user.id;
+  const canModerate = post.ownerId === req.user.id || req.user.role === 'admin';
+  if (!author && !(req.method === 'DELETE' && canModerate)) {
+    return res.status(403).json({ error: 'You cannot change this comment.' });
+  }
+  if (req.method === 'DELETE') {
+    // Promote direct replies one level; descendants keep their existing IDs and links.
+    for (const reply of comments) {
+      if (reply.parentId !== comment.id) continue;
+      if (comment.parentId) reply.parentId = comment.parentId;
+      else delete reply.parentId;
+    }
+    comments.splice(index, 1);
+  } else {
+    const text = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
+    if (!text) return res.status(400).json({ error: 'Comment text is required.' });
+    comment.text = text;
+    comment.editedAt = new Date().toISOString();
+  }
+  writeDB(db);
+  res.json(post);
+}
+app.patch('/api/posts/:id/comment/:commentId', requireAuth, changeComment);
+app.delete('/api/posts/:id/comment/:commentId', requireAuth, changeComment);
 
 // AI Agent Endpoints
 function localAgentReply(message, drives, agent, studentProfile) {

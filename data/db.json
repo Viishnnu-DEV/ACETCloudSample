@@ -75,7 +75,15 @@
       "image": "/uploads/image-1797623842032-ca0c059e.jpg",
       "likes": 1,
       "impressions": 0,
-      "comments": [],
+      "comments": [
+        {
+          "userId": "usr-1797622390858",
+          "user": "demo1",
+          "text": "wow",
+          "createdAt": "2026-12-22T15:20:04.801Z",
+          "id": "6aa70e1a-45b0-4a16-be2c-6b6963714fc8"
+        }
+      ],
       "celebration": {
         "label": "Campus Achievement"
       },
@@ -139,7 +147,8 @@
           "userId": "usr-admin-1",
           "user": "Placement Officer (ACET)",
           "text": "good job",
-          "createdAt": "2026-12-18T18:04:23Z"
+          "createdAt": "2026-12-18T18:04:23Z",
+          "id": "94362fde-3649-4f92-a9fe-ce241e3ce8ca"
         }
       ],
       "video": null,
@@ -200,9 +209,9 @@
       "cgpa": 9.5,
       "headline": "Training & Placement Cell · Akshaya College of Engineering & Technology (Autonomous)",
       "passwordHash": "pbkdf2_sha256$d7db9d9ba6149d32f48562d6e5790cfb$a1a55f39165ef649f472f6cd436456903dd81a20e7beac717611db233b7cf45b",
-      "activeSessionId": "eadae87c60fdf38fc233241d37cf2416",
-      "lastLoginAt": "2026-12-19T05:32:28Z",
-      "lastDevice": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "activeSessionId": "c073f8fab41f1444661d82b0619d6585",
+      "lastLoginAt": "2026-12-22T10:16:27.118Z",
+      "lastDevice": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.",
       "profile": {
         "id": "usr-admin-1",
         "name": "Placement Officer (ACET)",
@@ -608,8 +617,16 @@
           "linkedinUrl": "https://www.linkedin.com/school/akshaya-college-of-engineering-and-technology/"
         },
         "dashboard": {
-          "profileViews": 5,
+          "profileViews": 6,
           "recentViewers": [
+            {
+              "id": "usr-1797622390858",
+              "name": "demo1",
+              "role": "student",
+              "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
+              "avatarUrl": "/uploads/image-1797657610260-6c8d3839.jpg",
+              "viewedAt": "2026-12-22T14:11:25.036Z"
+            },
             {
               "id": "usr-1797661281434",
               "name": "Yogesh",
@@ -617,14 +634,6 @@
               "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
               "avatarUrl": "",
               "viewedAt": "2026-12-19T06:24:18Z"
-            },
-            {
-              "id": "usr-1797622390858",
-              "name": "demo1",
-              "role": "student",
-              "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
-              "avatarUrl": "",
-              "viewedAt": "2026-12-18T19:48:23Z"
             },
             {
               "id": "usr-admin-1",
@@ -644,12 +653,12 @@
             }
           ],
           "_lastViewerTs": {
-            "usr-1797622390858": 1797623303,
+            "usr-1797622390858": 1797948685,
             "usr-1797623134511": 1797623135,
             "usr-admin-1": 1797623256,
             "usr-1797661281434": 1797661458
           },
-          "searchAppearances": 3
+          "searchAppearances": 7
         },
         "about": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
         "services": [
@@ -727,8 +736,8 @@
       "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
       "passwordHash": "pbkdf2_sha256$51282e1fe059c118a3a2dcfbb4d9fd1b$a0b5394caf6fb6d5c4b950053a868f1ef7c168cc173dbca9fe2a5bd50c6ff628",
       "activeSessionId": "",
-      "lastLoginAt": "2026-12-22T09:35:38.636Z",
-      "lastDevice": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.",
+      "lastLoginAt": "2026-12-22T15:38:16.245Z",
+      "lastDevice": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
       "profile": {
         "id": "usr-1797622390858",
         "name": "demo1",
@@ -825,7 +834,8 @@
       ],
       "connectionRequests": [],
       "following": [
-        "usr-admin-1"
+        "usr-admin-1",
+        "usr-1797661281434"
       ]
     },
     {

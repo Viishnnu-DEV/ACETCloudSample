@@ -6,6 +6,11 @@
   <title>ACET Connect | LinkedIn Campus &amp; AI Placement Network</title>
   <link rel="icon" type="image/jpeg" href="./acet-logo.jpg" />
   <link rel="stylesheet" href="./styles.css?v=20261219b" />
+  <link rel="stylesheet" href="./home.css" />
+  <link rel="stylesheet" href="./workspace.css?v=20261222e" />
+  <link rel="stylesheet" href="./studio.css?v=20261222f" />
+  <link rel="stylesheet" href="./notifications.css" />
+  <link rel="stylesheet" href="./activity.css?v=20261222h" />
 </head>
 <body>
   <header class="topbar">
@@ -16,9 +21,9 @@
         </a>
         <div class="search-box">
           <span class="search-icon" id="icoSearch"></span>
-          <input id="globalSearch" type="search" autocomplete="off" placeholder="Search users, drives, posts, AI..." oninput="onSearchInput()" onfocus="onSearchFocus()" onkeydown="onSearchKey(event)" />
+          <input id="globalSearch" type="search" role="combobox" aria-label="Search ACET" aria-autocomplete="list" aria-expanded="false" aria-controls="searchDropdown" autocomplete="off" placeholder="Search people, jobs, posts..." oninput="onSearchInput()" onfocus="onSearchFocus()" onkeydown="onSearchKey(event)" />
           <button type="button" id="clearSearchBtn" class="search-clear" title="Clear search" onclick="clearGlobalSearch()">×</button>
-          <div id="searchDropdown" class="search-dropdown"></div>
+          <div id="searchDropdown" class="search-dropdown" role="listbox" aria-label="Search results"></div>
         </div>
       </div>
 
@@ -53,7 +58,7 @@
       <div class="top-actions">
         <button type="button" class="icon-btn" id="notifBellBtn" title="Notifications" onclick="toggleNotifs(event)">
           <span id="icoBell"></span>
-          <span class="nav-badge" style="top:2px; right:2px;" id="notifCount">3</span>
+          <span class="nav-badge" style="top:2px; right:2px; display:none;" id="notifCount"></span>
         </button>
         <button class="icon-btn" title="Toggle Theme" id="themeBtn" onclick="toggleTheme()">
           <span id="icoTheme"></span>
@@ -68,17 +73,15 @@
         <button class="btn btn-ghost" id="signOutTopBtn" style="padding:0.34rem 0.72rem; font-size:0.74rem; display:none;" onclick="logoutUser()">Sign out</button>
 
         <div class="notif-pop" id="notifPop" onclick="event.stopPropagation()">
-          <div class="notif-pop-head" style="display:grid; gap:0.4rem;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
-              <div style="display:flex; align-items:center; gap:0.4rem; min-width:0;">
-                <strong style="font-size:0.88rem;">Notifications</strong>
-                <span id="notifHeaderMeta" class="badge" style="font-size:0.68rem;">0</span>
-              </div>
+          <div class="notif-pop-head">
+            <div>
+              <strong>Notifications</strong>
+              <span id="notifHeaderMeta" class="badge" hidden></span>
               <button type="button" id="closeNotifsBtn" class="btn btn-ghost btn-compact" onclick="closeNotifs(event)">Close</button>
             </div>
-            <div style="display:flex; gap:0.35rem; align-items:center;">
+            <div id="notifActions" hidden>
               <button type="button" id="markAllNotifsBtn" class="btn btn-ghost btn-compact" onclick="markAllNotifsRead(event)">Mark all read</button>
-              <button type="button" id="clearNotifsBtn" class="btn btn-ghost btn-compact" style="color:var(--red);" onclick="clearAllNotifs(event)">Clear</button>
+              <button type="button" id="clearNotifsBtn" class="btn btn-ghost btn-compact" onclick="clearAllNotifs(event)">Clear all</button>
             </div>
           </div>
           <div id="notifList" class="notif-list"></div>
@@ -507,18 +510,18 @@
 
   <!-- Dashboard Analytics Modal -->
   <div class="modal-bg" id="analyticsModal" onclick="if(event.target===this) closeAnalyticsModal()">
-    <div class="modal" style="max-width:560px;">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="analyticsModalTitle">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
         <div>
           <h3 id="analyticsModalTitle" style="margin:0;">Dashboard Analytics</h3>
           <p id="analyticsModalSub" style="margin:2px 0 0; font-size:0.76rem; color:var(--muted);">Live synced metrics from your ACET activity &amp; network</p>
         </div>
-        <button type="button" class="btn btn-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="closeAnalyticsModal()">✕</button>
+        <button type="button" class="btn btn-ghost" aria-label="Close analytics" onclick="closeAnalyticsModal()">✕</button>
       </div>
-      <div id="analyticsTabs" style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.75rem;"></div>
-      <div id="analyticsBody" style="max-height:350px; overflow-y:auto; display:grid; gap:0.5rem; margin-bottom:0.85rem;"></div>
+      <div id="analyticsTabs"></div>
+      <div id="analyticsBody"></div>
       <div style="display:flex; justify-content:flex-end; gap:0.45rem;">
-        <button type="button" class="btn btn-outline" onclick="closeAnalyticsModal(); loadProfileData(profileView, viewedUserId)">Refresh Metrics</button>
+        <button type="button" class="btn btn-outline" onclick="refreshDashboardAnalytics()">Refresh Metrics</button>
         <button type="button" class="btn btn-primary" onclick="closeAnalyticsModal()">Done</button>
       </div>
     </div>
@@ -573,6 +576,9 @@
     </div>
   </div>
 
-  <script src="./app.js?v=20261219b"></script>
+  <script src="./dropdown.js?v=20261222f"></script>
+  <script src="./studio.js?v=20261222f"></script>
+  <script src="./activity.js"></script>
+  <script src="./app.js?v=20261222h"></script>
 </body>
 </html>

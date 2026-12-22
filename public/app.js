@@ -88,6 +88,15 @@ let adminInquiries = [];
 let adminTab = 'applications';
 let adminUserFilter = 'all';
 let networkRoleFilter = 'all';
+let networkActiveRow = 'incoming';
+let networkListQuery = '';
+let networkFollowerIds = null;
+let followerRequest = 0;
+const networkLists = {
+  connections: { label: 'Connections', empty: 'You have no connections yet.' },
+  followers: { label: 'Followers', empty: 'No one is following you yet.' },
+  following: { label: 'Following', empty: 'You are not following anyone yet.' }
+};
 let modalUserFilter = 'all';
 let cachedModalUsers = [];
 let adminStatusMsg = '';
@@ -139,6 +148,25 @@ let activeAgentId = 'agt-placement';
 let connectedApiKey = sessionStorage.getItem('acet_gemini_key') || '';
 let agentConnectionStatus = 'Connected (ACET Career Engine)';
 let heroSlideIdx = 0;
+let campusAutoplay = false;
+
+function showCampusSlide(index) {
+  const banner = document.querySelector('.home-feed .campus-banner');
+  if (!banner) return;
+  heroSlideIdx = index % HERO_SLIDES.length;
+  const slide = HERO_SLIDES[heroSlideIdx];
+  const photo = banner.querySelector('.campus-photo img');
+  photo.src = slide.src;
+  photo.alt = slide.cap;
+  banner.querySelectorAll('.campus-thumb').forEach((thumb, i) => {
+    thumb.setAttribute('aria-pressed', String(i === heroSlideIdx));
+  });
+}
+
+function toggleCampusAutoplay(button) {
+  campusAutoplay = !campusAutoplay;
+  button.setAttribute('aria-pressed', String(campusAutoplay));
+}
 
 function loadStoredArray(key, fallback = []) {
   try {
@@ -155,7 +183,7 @@ function saveStatePrefs() {
   } catch {}
 }
 
-let studentProfile = {
+const guestProfile = {
   name: 'Akshaya College of Engineering & Technology',
   email: '',
   role: 'public',
@@ -164,6 +192,7 @@ let studentProfile = {
   cgpa: 8.4,
   linkedinUrl: 'https://www.linkedin.com/school/akshaya-college-of-engineering-and-technology/'
 };
+let studentProfile = { ...guestProfile };
 let likedIds = new Set(loadStoredArray('acet_liked', []));
 let savedIds = new Set(loadStoredArray('acet_saved', []));
 let followingAuthors = new Set(loadStoredArray('acet_following', ['ACET Training & Placement Cell']));
@@ -189,6 +218,7 @@ async function apiFetch(url, options = {}) {
   const headers = authHeaders(options.headers || {});
   const res = await fetch(url, { ...options, headers });
   if (res.status === 401) {
+    setNotificationAccount(null);
     sessionStorage.removeItem('acet_token');
     let replaced = false;
     try {
@@ -201,18 +231,21 @@ async function apiFetch(url, options = {}) {
   return res;
 }
 
+let lastSessionCheck = 0;
 async function verifyActiveSession() {
-  if (!currentUser) return;
+  if (!currentUser || Date.now() - lastSessionCheck < 15000) return;
+  lastSessionCheck = Date.now();
   try {
     const res = await fetch('/api/auth/me', { headers: authHeaders() });
     if (res.status === 401) {
-      sessionStorage.removeItem('acet_token');
+      setHomeUser(null);
       let replaced = false;
       try {
         const d = await res.json();
         replaced = d?.code === 'SESSION_REPLACED';
       } catch {}
-      window.location.href = replaced ? '/login.html?reason=another_device' : '/login.html';
+      if (replaced) window.location.href = '/login.html?reason=another_device';
+      else navigateTo('feed');
       return;
     }
     if (res.ok) {
@@ -275,52 +308,63 @@ function toggleTheme() {
 
 let readNotifIds = new Set();
 let dismissedNotifIds = new Set();
-try {
-  const parsed = JSON.parse(localStorage.getItem('acet_read_notifs') || sessionStorage.getItem('acet_read_notifs') || '[]');
-  if (Array.isArray(parsed)) readNotifIds = new Set(parsed);
-  const dis = JSON.parse(localStorage.getItem('acet_dismissed_notifs') || sessionStorage.getItem('acet_dismissed_notifs') || '[]');
-  if (Array.isArray(dis)) dismissedNotifIds = new Set(dis);
-} catch {}
+let notificationAccount = null;
+let firstSeen = new Map();
 
-function saveReadNotifs() {
-  try { localStorage.setItem('acet_read_notifs', JSON.stringify([...readNotifIds])); } catch {}
+function setNotificationAccount(user) {
+  notificationAccount = user?.id ? `acet_notifications:${user.id}` : null;
+  notifications = [];
+  readNotifIds = new Set();
+  dismissedNotifIds = new Set();
+  firstSeen = new Map();
+  if (notificationAccount) {
+    try {
+      const stored = JSON.parse(localStorage.getItem(notificationAccount) || '{}');
+      readNotifIds = new Set(stored.read);
+      dismissedNotifIds = new Set(stored.removed);
+      firstSeen = new Map(stored.seen);
+    } catch {}
+  }
+  renderNotifsList();
 }
 
-function saveDismissedNotifs() {
-  try { localStorage.setItem('acet_dismissed_notifs', JSON.stringify([...dismissedNotifIds])); } catch {}
+function saveNotificationState() {
+  if (!notificationAccount) return;
+  try {
+    localStorage.setItem(notificationAccount, JSON.stringify({
+      read: [...readNotifIds], removed: [...dismissedNotifIds], seen: [...firstSeen]
+    }));
+  } catch {}
+}
+
+function notificationTime(value, sourceId = '') {
+  if (value) {
+    const timestamp = /^\d{10,13}$/.test(String(value)) ? Number(value) : value;
+    const time = new Date(typeof timestamp === 'number' && timestamp < 1e12 ? timestamp * 1000 : timestamp).getTime();
+    if (Number.isFinite(time)) return time;
+  }
+  // New drive and post IDs use Date.now(); short seed IDs carry no timestamp.
+  const match = /^(?:drv|post)-(\d{13})$/.exec(sourceId);
+  return match ? Number(match[1]) : 0;
 }
 
 function updateNotifBadge() {
   const badge = document.getElementById('notifCount');
-  const unreadCount = notifications.filter((n) => !n.read).length;
+  const unreadCount = notificationAccount ? notifications.filter(n => !n.read).length : 0;
   if (badge) {
-    badge.textContent = unreadCount;
+    badge.textContent = unreadCount || '';
     badge.style.display = unreadCount ? 'grid' : 'none';
   }
   const meta = document.getElementById('notifHeaderMeta');
-  if (meta) {
-    if (!notifications.length) {
-      meta.textContent = 'Cleared';
-      meta.className = 'badge';
-    } else {
-      meta.textContent = unreadCount ? `${unreadCount} unread` : 'All read';
-      meta.className = unreadCount ? 'badge' : 'badge green';
-    }
-  }
-  const markBtn = document.getElementById('markAllNotifsBtn');
-  if (markBtn) {
-    markBtn.textContent = unreadCount ? 'Mark all read' : 'All read ✓';
-    markBtn.disabled = unreadCount === 0;
-    markBtn.style.opacity = unreadCount ? '1' : '0.6';
-  }
-  const clearBtn = document.getElementById('clearNotifsBtn');
-  if (clearBtn) {
-    clearBtn.disabled = notifications.length === 0;
-    clearBtn.style.opacity = notifications.length ? '1' : '0.5';
-  }
+  meta.hidden = !notificationAccount;
+  meta.textContent = notificationAccount ? `${unreadCount} unread` : '';
+  document.getElementById('notifActions').hidden = !notificationAccount;
+  document.getElementById('markAllNotifsBtn').disabled = !unreadCount;
+  document.getElementById('clearNotifsBtn').disabled = !notifications.length;
 }
 
 function buildNotifications() {
+  if (!currentUser || !notificationAccount) return;
   const custom = notifications.filter((n) => n && n.isCustom && !dismissedNotifIds.has(n.id));
   const list = [];
   if (currentUser && incomingRequests.length) {
@@ -331,7 +375,7 @@ function buildNotifications() {
       list.push({
         id,
         type: 'connreq',
-        reqUserId: reqUser.id,
+        createdAt: notificationTime(reqUser.requestedAt || reqUser.requestCreatedAt),
         title: `Connection Request: ${reqUser.name}`,
         detail: `${roleSub} · ${reqUser.branch || 'ACET'} wants to connect with you.`,
         route: 'network',
@@ -341,11 +385,13 @@ function buildNotifications() {
     });
   }
   list.push(...custom);
-  allDrives.slice(0, 3).forEach((d) => {
+  allDrives.forEach((d) => {
     const id = `drv:${d.id}`;
     if (dismissedNotifIds.has(id)) return;
     list.push({
       id,
+      type: 'drive',
+      createdAt: notificationTime(d.createdAt, d.id),
       title: `${d.company} — ${d.role}`,
       detail: `${d.package} · Drive date: ${d.date}`,
       route: 'drives',
@@ -353,12 +399,13 @@ function buildNotifications() {
       read: readNotifIds.has(id)
     });
   });
-  if (allPosts[0]) {
-    const p = allPosts[0];
+  for (const p of allPosts) {
     const id = `post:${p.id}`;
     if (!dismissedNotifIds.has(id)) {
       list.push({
         id,
+        type: 'post',
+        createdAt: notificationTime(p.createdAt || p.publishedAt || (/^\d{4}-\d\d-\d\dT/.test(p.time) ? p.time : null), p.id),
         title: `${p.author} posted in ${p.category || 'Feed'}`,
         detail: `${String(p.text || '').slice(0, 90)}${String(p.text || '').length > 90 ? '...' : ''}`,
         route: 'feed',
@@ -368,10 +415,13 @@ function buildNotifications() {
     }
   }
   if (currentUser && allApplications.length) {
-    const id = `apps:${allApplications.length}`;
+    const latest = allApplications.reduce((max, a) => Math.max(max, notificationTime(a.submittedAt || a.createdAt)), 0);
+    const id = `apps:${allApplications.length}:${latest}`;
     if (!dismissedNotifIds.has(id)) {
       list.push({
         id,
+        type: 'applications',
+        createdAt: latest,
         title: currentUser.role === 'admin' ? `${allApplications.length} Student Application(s)` : `${allApplications.length} Active Application(s)`,
         detail: 'Click to review submitted drive applications & status updates.',
         route: currentUser.role === 'admin' ? 'admin' : 'drives',
@@ -380,7 +430,15 @@ function buildNotifications() {
       });
     }
   }
-  notifications = list;
+  const now = Date.now();
+  const previousSize = firstSeen.size;
+  for (const item of list) {
+    if (item.createdAt) continue;
+    if (!firstSeen.has(item.id)) firstSeen.set(item.id, now);
+    item.createdAt = firstSeen.get(item.id);
+  }
+  if (firstSeen.size !== previousSize) saveNotificationState();
+  notifications = list.sort((a, b) => b.createdAt - a.createdAt);
   updateNotifBadge();
   const pop = document.getElementById('notifPop');
   if (pop && pop.classList.contains('open')) renderNotifsList();
@@ -390,30 +448,42 @@ function renderNotifsList() {
   const box = document.getElementById('notifList');
   if (!box) return;
   updateNotifBadge();
-  box.innerHTML = notifications.length
-    ? notifications.map((n, idx) => `
-      <div class="notif-row">
-        <button type="button" class="notif-item ${n.read ? '' : 'unread'}" onclick="openNotificationItem(${idx}, event)">
-          <span class="notif-dot ${n.read ? 'read' : ''}"></span>
-          <div style="flex:1; min-width:0;">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.35rem;">
-              <span style="font-size:0.79rem; font-weight:${n.read ? '600' : '700'}; line-height:1.35;">${escapeHtml(n.title || '')}</span>
-              <span style="font-size:0.65rem; font-weight:700; color:${n.read ? 'var(--muted)' : 'var(--primary)'}; flex-shrink:0;">${n.read ? 'Read' : 'New'}</span>
-            </div>
-            ${n.detail ? `<div style="font-size:0.74rem; color:var(--muted); margin-top:2px; line-height:1.38;">${escapeHtml(n.detail)}</div>` : ''}
-            ${n.type === 'connreq' && n.reqUserId ? `
-              <div class="notif-req-actions" onclick="event.stopPropagation()">
-                <span role="button" tabindex="0" class="btn btn-primary btn-compact" onclick="event.stopPropagation(); respondConnectionRequest('${escapeHtml(n.reqUserId)}', 'accept')">${IC.check} Accept</span>
-                <span role="button" tabindex="0" class="btn btn-ghost btn-compact" onclick="event.stopPropagation(); respondConnectionRequest('${escapeHtml(n.reqUserId)}', 'ignore')">Ignore</span>
-              </div>
-            ` : ''}
-          </div>
-          <span style="font-size:0.74rem; color:var(--primary); font-weight:700; flex-shrink:0;">→</span>
+  if (initialLoad !== 'ready' || sectionState.session === 'loading') {
+    box.innerHTML = initialContent('rows');
+    return;
+  }
+  if (!notificationAccount) {
+    box.innerHTML = '<div class="notif-empty">Sign in to see notifications<a class="btn btn-primary" href="/login.html">Sign in</a></div>';
+    return;
+  }
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const yesterday = new Date(today);
+  yesterday.setDate(today.getDate() - 1);
+  const icons = { connreq: 'user', drive: 'briefcase', post: 'note', applications: 'send' };
+  let lastGroup;
+  box.innerHTML = notifications.map((n, idx) => {
+    const at = new Date(n.createdAt);
+    const group = at >= today ? 'Today' : at >= yesterday ? 'Yesterday' : 'Earlier';
+    const heading = group === lastGroup ? '' : `<h3>${group}</h3>`;
+    lastGroup = group;
+    const time = at.toLocaleString(undefined, {
+      ...(group === 'Earlier' ? { dateStyle: 'medium' } : {}), timeStyle: 'short'
+    });
+    return `${heading}
+      <div class="notif-row ${n.read ? '' : 'unread'}">
+        <button type="button" class="notif-item" onclick="openNotificationItem(${idx}, event)">
+          <span class="notif-type">${studioIcon(icons[n.type] || 'chat')}</span>
+          <span class="notif-content">
+            <span class="notif-title">${escapeHtml(n.title)}</span>
+            ${n.detail ? `<span>${escapeHtml(n.detail)}</span>` : ''}
+            <time datetime="${at.toISOString()}">${escapeHtml(time)}</time>
+          </span>
+          ${n.read ? '' : '<span class="notif-dot" aria-label="Unread"></span>'}
         </button>
-        <button type="button" class="notif-clear-btn" title="Remove notification" onclick="dismissNotifItem(${idx}, event)">${IC.trash} Remove</button>
-      </div>
-    `).join('')
-    : '<div style="color:var(--muted); font-size:0.78rem; padding:0.75rem 0.25rem; text-align:center;">No new notifications.</div>';
+        <button type="button" class="notif-clear-btn" title="Remove notification" aria-label="Remove notification" onclick="dismissNotifItem(${idx}, event)">${IC.trash}</button>
+      </div>`;
+  }).join('') || '<div class="notif-empty">No new notifications.</div>';
 }
 
 function dismissNotifItem(idx, ev) {
@@ -422,7 +492,7 @@ function dismissNotifItem(idx, ev) {
   if (!n) return;
   if (n.id) {
     dismissedNotifIds.add(n.id);
-    saveDismissedNotifs();
+    saveNotificationState();
   }
   notifications.splice(idx, 1);
   updateNotifBadge();
@@ -435,7 +505,7 @@ function clearAllNotifs(ev) {
     if (n && n.id) dismissedNotifIds.add(n.id);
   });
   notifications = [];
-  saveDismissedNotifs();
+  saveNotificationState();
   updateNotifBadge();
   renderNotifsList();
 }
@@ -447,11 +517,13 @@ function openNotificationItem(idx, ev) {
   n.read = true;
   if (n.id) {
     readNotifIds.add(n.id);
-    saveReadNotifs();
+    saveNotificationState();
   }
   updateNotifBadge();
   closeNotifs();
   if (n.route === 'drives') {
+    if (n.type === 'applications') drivesViewMode = 'applications';
+    if (n.type === 'drive') drivesViewMode = 'all';
     if (n.targetId) selectedJobId = n.targetId;
     navigateTo('drives');
   } else if (n.route === 'feed') {
@@ -461,6 +533,10 @@ function openNotificationItem(idx, ev) {
     adminTab = 'applications';
     navigateTo('admin');
   } else if (n.route) {
+    if (n.type === 'connreq') {
+      networkActiveRow = networkRequestsTab = 'incoming';
+      networkListQuery = '';
+    }
     navigateTo(n.route);
   }
 }
@@ -471,7 +547,7 @@ function markAllNotifsRead(ev) {
     n.read = true;
     if (n.id) readNotifIds.add(n.id);
   });
-  saveReadNotifs();
+  saveNotificationState();
   updateNotifBadge();
   renderNotifsList();
 }
@@ -488,12 +564,13 @@ function toggleNotifs(ev) {
   if (!pop) return;
   const open = pop.classList.toggle('open');
   if (open) {
-    if (!notifications.length && dismissedNotifIds.size === 0) buildNotifications();
-    renderNotifsList();
+    if (notificationAccount) buildNotifications();
+    else renderNotifsList();
   }
 }
 
 function pushNotif(text, route = 'feed', targetId = '') {
+  if (!notificationAccount) return;
   const item = typeof text === 'object' && text !== null ? text : {
     id: `custom:${Date.now()}:${Math.random().toString(36).slice(2, 6)}`,
     title: String(text || 'Notification'),
@@ -503,13 +580,12 @@ function pushNotif(text, route = 'feed', targetId = '') {
     read: false,
     isCustom: true
   };
-  notifications.unshift(item);
-  updateNotifBadge();
-  const pop = document.getElementById('notifPop');
-  if (pop && pop.classList.contains('open')) renderNotifsList();
+  notifications.unshift({ ...item, isCustom: true, createdAt: notificationTime(item.createdAt) || Date.now() });
+  buildNotifications();
 }
 
 async function logoutUser() {
+  setNotificationAccount(null);
   try { await fetch('/api/auth/logout', { method: 'POST', headers: authHeaders() }); } catch {}
   sessionStorage.removeItem('acet_token');
   window.location.href = '/login.html';
@@ -567,6 +643,12 @@ function handleRouteHash(rawHash) {
 }
 
 function navigateTo(page) {
+  if (searchFullPage) {
+    searchFullPage = false;
+    searchQuery = '';
+    document.getElementById('globalSearch').value = '';
+    document.getElementById('clearSearchBtn').style.display = 'none';
+  }
   const valid = ['feed', 'drives', 'network', 'ai-agent', 'programmes', 'campus', 'profile', 'admin'];
   currentPage = valid.includes(page) ? page : 'feed';
   if (currentPage === 'profile' && !['user', 'user-mentor', 'mentor'].includes(profileView)) {
@@ -577,6 +659,7 @@ function navigateTo(page) {
   if (location.hash !== targetHash) history.replaceState(null, '', targetHash);
   updateNavHighlight();
   renderCurrentPage();
+  if (initialLoad !== 'ready') return;
   if (currentPage === 'profile' && !profileData) {
     loadProfileData(profileView, viewedUserId);
   }
@@ -613,6 +696,7 @@ function scheduleSearchAnalytics(q) {
 }
 
 function onSearchInput() {
+  const wasFullPage = searchFullPage;
   const inp = document.getElementById('globalSearch');
   const clearBtn = document.getElementById('clearSearchBtn');
   searchQuery = (inp ? inp.value : '').trim().toLowerCase();
@@ -620,124 +704,13 @@ function onSearchInput() {
   if (!searchQuery) searchFullPage = false;
   renderSearchDropdown();
   scheduleSearchAnalytics(searchQuery);
-  if (searchFullPage || ['feed', 'drives', 'network', 'programmes', 'campus', 'ai-agent'].includes(currentPage)) {
+  if (wasFullPage || ['feed', 'drives', 'network', 'programmes', 'campus', 'ai-agent'].includes(currentPage)) {
     renderCurrentPage();
   }
 }
 
 function onSearchFocus() {
   if (searchQuery) renderSearchDropdown();
-}
-
-function onSearchKey(e) {
-  if (e.key === 'Escape') {
-    closeSearchDropdown();
-  } else if (e.key === 'Enter') {
-    e.preventDefault();
-    searchFullPage = true;
-    closeSearchDropdown();
-    renderCurrentPage();
-  }
-}
-
-function closeSearchDropdown() {
-  const dd = document.getElementById('searchDropdown');
-  if (dd) dd.classList.remove('open');
-}
-
-function collectSearchMatches(q) {
-  const selfList = currentUser ? [{ ...currentUser, isSelf: true, appliedCount: allApplications.length }] : [];
-  const allSearchUsers = [...networkUsers, ...selfList];
-  const usrMatches = allSearchUsers.filter((u) =>
-    `${u.name} ${u.branch} ${u.role} ${u.headline}`.toLowerCase().includes(q)
-  );
-  const mentorName = (profileData?.featuredMentor?.mentorName || 'ACET Placement Mentor');
-  const mentorMatch = `${mentorName} ${profileData?.featuredMentor?.description || ''} mentor faculty`.toLowerCase().includes(q)
-    ? [{ name: mentorName }]
-    : [];
-  const drvMatches = allDrives.filter((d) =>
-    `${d.company} ${d.role} ${d.location} ${d.package} ${(d.branches || []).join(' ')}`.toLowerCase().includes(q)
-  );
-  const appMatches = allApplications.filter((a) =>
-    `${a.company} ${a.role || ''} ${a.name} ${a.branch} ${a.status || ''}`.toLowerCase().includes(q)
-  );
-  const postMatches = allPosts.filter((p) =>
-    `${p.author} ${p.text} ${p.category} ${p.project?.title || ''} ${(p.project?.techStack || []).join(' ')}`.toLowerCase().includes(q)
-  );
-  const agtMatches = allAgents.filter((a) =>
-    `${a.name} ${a.role} ${a.focus}`.toLowerCase().includes(q)
-  );
-  const progMatches = ACET_PROGRAMMES.filter((p) =>
-    `${p.code} ${p.title} ${p.desc} ${p.badge}`.toLowerCase().includes(q)
-  );
-  const campMatches = CAMPUS_GALLERY.filter((g) =>
-    `${g.title} ${g.sub}`.toLowerCase().includes(q)
-  );
-  const total = usrMatches.length + mentorMatch.length + drvMatches.length + appMatches.length + postMatches.length + agtMatches.length + progMatches.length + campMatches.length;
-  return { usrMatches, mentorMatch, drvMatches, appMatches, postMatches, agtMatches, progMatches, campMatches, total };
-}
-
-function renderSearchDropdown() {
-  const dd = document.getElementById('searchDropdown');
-  if (!dd) return;
-  const q = searchQuery;
-  if (!q) { dd.classList.remove('open'); dd.innerHTML = ''; return; }
-
-  const { usrMatches, mentorMatch, drvMatches, appMatches, postMatches, agtMatches, progMatches, campMatches, total } = collectSearchMatches(q);
-
-  dd.innerHTML = `
-    <div style="display:flex; justify-content:space-between; align-items:center; padding:0.2rem 0.45rem 0.45rem; border-bottom:1px solid var(--border); margin-bottom:0.35rem;">
-      <span style="font-size:0.74rem; color:var(--muted); font-weight:600;">${total} match(es) across ACET</span>
-      <button type="button" class="btn btn-ghost" style="padding:0.15rem 0.5rem; font-size:0.71rem;" onclick="searchFullPage=true; closeSearchDropdown(); renderCurrentPage()">Show all</button>
-    </div>
-    ${total === 0 ? `<div style="padding:0.65rem; font-size:0.8rem; color:var(--muted);">No matches for “${escapeHtml(q)}”.</div>` : ''}
-    ${mentorMatch.map((m) => `
-      <div class="search-row-item" onclick="closeSearchDropdown(); switchProfileView('mentor')">
-        <span><span class="badge gold">Mentor</span> <strong>${escapeHtml(m.name)}</strong></span>
-        <span style="color:var(--primary); font-size:0.72rem; font-weight:600;">Open Profile →</span>
-      </div>
-    `).join('')}
-    ${usrMatches.slice(0, 4).map((u) => `
-      <div class="search-row-item" onclick="closeSearchDropdown(); ${u.isSelf ? 'openMyProfile()' : `viewUserProfile('${escapeHtml(u.id)}')`}">
-        <span><span class="badge">${u.isSelf ? 'Me' : 'User'}</span> <strong>${escapeHtml(u.name)}</strong> · ${escapeHtml(u.branch)}</span>
-        <span style="color:var(--primary); font-size:0.72rem; font-weight:600;">View Profile →</span>
-      </div>
-    `).join('')}
-    ${drvMatches.slice(0, 4).map((d) => `
-      <div class="search-row-item" onclick="closeSearchDropdown(); selectedJobId='${escapeHtml(d.id)}'; drivesViewMode='all'; navigateTo('drives')">
-        <span><span class="badge green">Drive</span> <strong>${escapeHtml(d.company)}</strong> · ${escapeHtml(d.role)}</span>
-        <span style="color:var(--muted); font-size:0.72rem;">${escapeHtml(d.package)}</span>
-      </div>
-    `).join('')}
-    ${appMatches.slice(0, 3).map((a) => `
-      <div class="search-row-item" onclick="closeSearchDropdown(); drivesViewMode='applications'; navigateTo('drives')">
-        <span><span class="badge gold">App</span> <strong>${escapeHtml(a.company)}</strong> · ${escapeHtml(a.status || 'Submitted')}</span>
-        <span style="color:var(--primary); font-size:0.72rem;">Open →</span>
-      </div>
-    `).join('')}
-    ${agtMatches.slice(0, 3).map((a) => `
-      <div class="search-row-item" onclick="closeSearchDropdown(); activeAgentId='${escapeHtml(a.id)}'; navigateTo('ai-agent')">
-        <span><span class="badge">AI</span> <strong>${escapeHtml(a.name)}</strong></span>
-        <span style="color:var(--primary); font-size:0.72rem;">Chat →</span>
-      </div>
-    `).join('')}
-    ${postMatches.slice(0, 2).map((p) => `
-      <div class="search-row-item" onclick="closeSearchDropdown(); feedFilter='all'; navigateTo('feed')">
-        <span><span class="badge">Post</span> <strong>${escapeHtml(p.author)}:</strong> ${escapeHtml(p.text.slice(0, 45))}...</span>
-      </div>
-    `).join('')}
-    ${progMatches.slice(0, 2).map((pr) => `
-      <div class="search-row-item" onclick="closeSearchDropdown(); navigateTo('programmes')">
-        <span><span class="badge">${escapeHtml(pr.code)}</span> ${escapeHtml(pr.title)}</span>
-      </div>
-    `).join('')}
-    ${campMatches.slice(0, 2).map((c) => `
-      <div class="search-row-item" onclick="closeSearchDropdown(); navigateTo('campus')">
-        <span><span class="badge">Campus</span> <strong>${escapeHtml(c.title)}</strong></span>
-      </div>
-    `).join('')}
-  `;
-  dd.classList.add('open');
 }
 
 document.addEventListener('click', (e) => {
@@ -785,7 +758,19 @@ function roleBadgeClass(role) {
   return 'badge green';
 }
 
+function lineIcon(path) {
+  return `<svg class="ic" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+}
+
+function profileLineIcon(path) {
+  return currentPage === 'feed' ? lineIcon(path) : '';
+}
+
 function renderProfileCardHtml() {
+  if (sectionState.session === 'loading') return sectionStatus('session');
+  const people = profileLineIcon('M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M1 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a4 4 0 0 1 0 8M18 14q5 1 5 7');
+  const jobs = profileLineIcon('M3 7h18v14H3zM8 7V3h8v4M3 12q9 4 18 0M12 13v3');
+  const link = profileLineIcon('M9 15l6-6M13 6l2-2a4 4 0 0 1 6 6l-4 4M11 18l-2 2a4 4 0 0 1-6-6l4-4');
   const eligibleCount = allDrives.filter(isDriveEligible).length;
   const roleLabel = studentProfile.role === 'admin'
     ? 'Placement Admin'
@@ -796,6 +781,7 @@ function renderProfileCardHtml() {
         : 'NAAC & NBA · TNEA 2763';
   return `
     <div class="card">
+      ${sectionStatus('session')}
       <div class="profile-cover"><img src="${escapeHtml(studentProfile.bannerUrl || './images/institute.jpg')}" alt="ACET Cover" /></div>
       <div class="card-pad" style="text-align:center;">
         <div class="profile-avatar" style="cursor:pointer;" onclick="openMyProfile()"><img src="${escapeHtml(studentProfile.avatarUrl || './acet-logo.jpg')}" alt="Profile Photo" style="object-fit:cover;" /></div>
@@ -814,18 +800,18 @@ function renderProfileCardHtml() {
         </div>
         ${!currentUser ? `<a href="/login.html" class="btn btn-primary" style="width:100%; margin-bottom:0.65rem; text-decoration:none;">Sign in · Student &amp; Placement Portal</a>` : ''}
         ${currentUser ? `
-          <div class="kv-row" onclick="drivesViewMode='applications'; navigateTo('drives')"><span>My Applications</span><strong>${allApplications.length}</strong></div>
-          <div class="kv-row" onclick="navigateTo('network')"><span>Connections</span><strong>${connectedIds.size}</strong></div>
-          <div class="kv-row" onclick="openMyProfile()"><span>Followers</span><strong>${studentProfile.followersCount ?? 0}</strong></div>
+          ${sectionStatus('applications') || `<div class="kv-row" onclick="drivesViewMode='applications'; navigateTo('drives')"><span>${jobs}My Applications</span><strong>${allApplications.length}</strong></div>`}
+          <div class="kv-row" onclick="navigateTo('network')"><span>${people}Connections</span><strong>${connectedIds.size}</strong></div>
+          <div class="kv-row" onclick="openMyProfile()"><span>${profileLineIcon('M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M19 7v6M16 10h6')}Followers</span><strong>${studentProfile.followersCount ?? 0}</strong></div>
         ` : `
-          <div class="kv-row" onclick="navigateTo('network')"><span>Recruiting Partners</span><strong>800+</strong></div>
-          <div class="kv-row" onclick="drivesViewMode='all'; navigateTo('drives')"><span>Placement Offers</span><strong>5,000+</strong></div>
+          <div class="kv-row" onclick="navigateTo('network')"><span>${people}Recruiting Partners</span><strong>800+</strong></div>
+          <div class="kv-row" onclick="drivesViewMode='all'; navigateTo('drives')"><span>${jobs}Placement Offers</span><strong>5,000+</strong></div>
         `}
-        <div class="kv-row" onclick="drivesViewMode='eligible'; navigateTo('drives')"><span>Eligible Drives</span><strong>${eligibleCount} / ${allDrives.length}</strong></div>
+        <div class="kv-row" onclick="drivesViewMode='eligible'; navigateTo('drives')"><span>${profileLineIcon('M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7')}Eligible Drives</span><strong>${eligibleCount} / ${allDrives.length}</strong></div>
         <div class="kv-row" onclick="feedFilter='saved'; navigateTo('feed')"><span>${IC.bookmark} Saved Items</span><strong>${savedIds.size}</strong></div>
         ${studentProfile.linkedinUrl
-          ? `<a href="${escapeHtml(studentProfile.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="kv-row" style="text-decoration:none; color:var(--primary);"><span>LinkedIn Profile</span><strong>Open ↗</strong></a>`
-          : `<div class="kv-row" onclick="openMyProfile()"><span>LinkedIn Profile</span><strong>Link →</strong></div>`}
+          ? `<a href="${escapeHtml(studentProfile.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="kv-row" style="text-decoration:none; color:var(--primary);"><span>${link}LinkedIn Profile</span><strong>Open ↗</strong></a>`
+          : `<div class="kv-row" onclick="openMyProfile()"><span>${link}LinkedIn Profile</span><strong>Link →</strong></div>`}
       </div>
     </div>
 
@@ -859,6 +845,18 @@ function renderProfileCardHtml() {
   `;
 }
 
+function jobsEmptyState(query, applications) {
+  const message = query ? 'No results match your search.' : applications
+    ? 'No applications yet.' : drivesViewMode === 'eligible' ? 'No eligible jobs right now.' : 'No jobs are available right now.';
+  const showAll = applications || drivesViewMode === 'eligible';
+  return `<div class="jobs-empty">
+    ${IC.jobs}<strong>${message}</strong>
+    <button class="btn btn-primary" onclick="${query ? 'clearGlobalSearch()' : showAll ? "drivesViewMode='all'; renderCurrentPage()" : "navigateTo('feed')"}">
+      ${query ? 'Clear search' : showAll ? 'Browse all jobs' : 'Back to Home'}
+    </button>
+  </div>`;
+}
+
 function renderDriveCardHtml(d) {
   const ok = isDriveEligible(d);
   const applied = appliedDriveIds.has(d.id);
@@ -870,13 +868,13 @@ function renderDriveCardHtml(d) {
           <div class="post-author">
             ${d.logoUrl
               ? `<img src="${escapeHtml(d.logoUrl)}" alt="${escapeHtml(d.company)}" onclick="openLightbox('${escapeHtml(d.logoUrl)}', '${escapeHtml(d.company)}')" style="width:46px; height:46px; object-fit:contain; border-radius:8px; border:1px solid var(--border); background:#ffffff; padding:3px; flex-shrink:0; cursor:pointer;" />`
-              : `<div class="avatar-sm" style="border-radius:8px;">${escapeHtml(d.company.slice(0, 2).toUpperCase())}</div>`}
+              : `<div class="avatar-sm" style="border-radius:8px;">${escapeHtml(d.company.slice(0, currentPage === 'drives' ? 1 : 2).toUpperCase())}</div>`}
             <div>
               <div style="font-weight:700; font-size:0.95rem; color:var(--primary);">${escapeHtml(d.role)}</div>
               <div style="font-size:0.82rem; font-weight:600;">${escapeHtml(d.company)}</div>
-              <div style="font-size:0.75rem; color:var(--muted); display:flex; align-items:center; gap:4px;">
+              ${currentPage !== 'drives' ? `<div style="font-size:0.75rem; color:var(--muted); display:flex; align-items:center; gap:4px;">
                 ${IC.pin} ${escapeHtml(d.location)} · Drive: ${escapeHtml(d.date)}
-              </div>
+              </div>` : ''}
             </div>
           </div>
           <div style="display:flex; gap:0.35rem; flex-wrap:wrap; justify-content:flex-end;">
@@ -885,6 +883,7 @@ function renderDriveCardHtml(d) {
           </div>
         </div>
         <div style="display:flex; flex-wrap:wrap; gap:0.5rem 1.2rem; font-size:0.82rem; margin-bottom:0.55rem; color:var(--muted);">
+          ${currentPage === 'drives' ? `<span>${IC.pin} ${escapeHtml(d.location)}</span><span>Drive: ${escapeHtml(d.date)}</span>` : ''}
           <span>CTC: <strong style="color:var(--text);">${escapeHtml(d.package)}</strong></span>
           <span>Rounds: <strong style="color:var(--text);">${escapeHtml(d.rounds)}</strong></span>
         </div>
@@ -940,24 +939,6 @@ function isCommentsOpenForPost(p) {
   if (openCommentPostIds.has(p.id)) return true;
   if (count > 0 && !collapsedCommentPostIds.has(p.id)) return true;
   return false;
-}
-
-function renderCommentsListHtml(comments) {
-  if (!comments || !comments.length) {
-    return '<div style="font-size:0.76rem; color:var(--muted);">No comments yet. Write the first comment below.</div>';
-  }
-  return comments.map((c) => {
-    const dt = c.createdAt ? String(c.createdAt).slice(0, 10) : '';
-    return `
-      <div style="background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:0.48rem 0.68rem; font-size:0.79rem;">
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:2px;">
-          <strong style="color:var(--text);">${escapeHtml(c.user || 'ACET Member')}</strong>
-          ${dt ? `<span style="font-size:0.7rem; color:var(--muted);">${escapeHtml(dt)}</span>` : ''}
-        </div>
-        <div style="color:var(--text); white-space:pre-wrap; overflow-wrap:anywhere;">${escapeHtml(c.text)}</div>
-      </div>
-    `;
-  }).join('');
 }
 
 function renderPostCardHtml(p) {
@@ -1076,7 +1057,7 @@ function renderPostCardHtml(p) {
       </div>
       <div class="comments-drawer ${commentsOpen ? 'open' : ''}" id="comments-${escapeHtml(p.id)}">
         <div style="display:grid; gap:0.45rem; margin-bottom:0.55rem;">
-          ${renderCommentsListHtml(comments)}
+          ${renderCommentsListHtml(p)}
         </div>
         <div style="display:flex; gap:0.4rem;">
           <input id="cinput-${escapeHtml(p.id)}" class="inp" placeholder="Add a comment..." onkeydown="if(event.key==='Enter') addComment('${escapeHtml(p.id)}')" />
@@ -1135,121 +1116,98 @@ function renderPollCardHtml() {
 }
 
 function renderChatWidgetHtml(isStudio = false) {
+  if (sectionState.agents) return sectionStatus('agents');
   const ag = getActiveAgent();
   if (!ag) return '';
   const agentOptions = allAgents.map((a) =>
     `<option value="${escapeHtml(a.id)}" ${a.id === ag.id ? 'selected' : ''}>${escapeHtml(a.name)} (${escapeHtml(a.badge)})</option>`
   ).join('');
   return `
-    <div class="card card-pad">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+    <div class="card card-pad ${isStudio ? 'studio-chat' : 'home-agent'}">
+      ${isStudio ? `<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap;">
         <div>
           <strong style="font-size:0.93rem;">${escapeHtml(ag.name)}</strong>
           <div style="font-size:0.73rem; color:var(--muted);">${escapeHtml(ag.role)} · ${escapeHtml(agentConnectionStatus)}</div>
         </div>
         <span class="badge green">${connectedApiKey ? 'Gemini Live' : 'Active'}</span>
-      </div>
+      </div>` : `<div class="agent-heading">
+        <strong>${IC.spark} AI Placement Agent</strong>
+        <span title="${escapeHtml(agentConnectionStatus)}">${connectedApiKey ? 'Gemini Live' : 'Active'}</span>
+      </div>`}
       <div style="margin-top:0.5rem; display:flex; gap:0.45rem; align-items:center;">
-        <select class="inp" style="flex:1;" onchange="selectAgent(this.value)">${agentOptions}</select>
-        ${!isStudio ? `<button class="btn btn-outline" style="padding:0.38rem 0.7rem; font-size:0.73rem;" onclick="navigateTo('ai-agent')">Studio</button>` : ''}
+        <select class="inp" data-no-icons aria-label="Agent" style="flex:1;" onchange="selectAgent(this.value)">${agentOptions}</select>
+        ${!isStudio ? `<button class="btn btn-ghost" onclick="navigateTo('ai-agent')">Chat</button>` : ''}
       </div>
-      <div style="display:flex; flex-wrap:wrap; gap:0.32rem; margin-top:0.5rem;">
+      ${ag.id === INTERVIEW_AGENT ? '<interview-preview></interview-preview>' : `
+      ${isStudio ? '' : `<div class="quick-prompts" style="display:flex; flex-wrap:wrap; gap:0.32rem; margin-top:0.5rem;">
         <button class="fpill" style="font-size:0.7rem; padding:0.2rem 0.55rem;" onclick="quickAsk('Show upcoming drives')">Upcoming drives</button>
         <button class="fpill" style="font-size:0.7rem; padding:0.2rem 0.55rem;" onclick="quickAsk('Eligible for my CGPA?')">My CGPA check</button>
         <button class="fpill" style="font-size:0.7rem; padding:0.2rem 0.55rem;" onclick="quickAsk('Interview prep for Zoho & TCS')">Interview prep</button>
-      </div>
+      </div>`}
       <div class="chat-box ${isStudio ? 'studio' : ''}" id="chatBox">
-        ${chatMessages.map((m) => `<div class="msg ${m.role}">${escapeHtml(m.text)}</div>`).join('')}
+        ${chatMessages.map((m) => `<div class="msg ${m.role}">${isStudio && m.role === 'bot' ? agentTile(m.agentId || 'agt-placement') : ''}${escapeHtml(m.text)}</div>`).join('')}
+        ${chatPending ? skeleton('chat') : ''}
+        ${failedChat ? retryPanel('Unable to reach the AI coach.', 'sendChat(failedChat)') : ''}
       </div>
-      <div style="display:flex; gap:0.45rem;">
+      <div class="chat-compose" style="display:flex; gap:0.45rem;">
         <input id="chatInput" class="inp" type="text" placeholder="Write a message..." onkeydown="if(event.key==='Enter') sendChat()" />
-        <button class="btn btn-primary" style="border-radius:8px; padding:0.45rem 0.9rem;" onclick="sendChat()">${IC.send}</button>
-      </div>
+        <button class="btn btn-primary" aria-label="Send message" style="border-radius:8px; padding:0.45rem 0.9rem;" onclick="sendChat()">${isStudio ? studioIcon('send') : IC.send}</button>
+      </div>`}
     </div>
   `;
 }
 
-function renderGlobalSearchBannerHtml(q) {
-  const { drvMatches, appMatches, usrMatches, mentorMatch, postMatches, agtMatches, progMatches, campMatches, total } = collectSearchMatches(q);
+function selectNetworkRow(row) {
+  networkActiveRow = row;
+  networkListQuery = '';
+  if (row === 'incoming' || row === 'sent') networkRequestsTab = row;
+  if (['staff', 'student', 'admin', 'all'].includes(row)) networkRoleFilter = row;
+  renderCurrentPage();
+}
 
-  return `
-    <section class="card card-pad" style="border-left:4px solid var(--primary); margin-bottom:1rem;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem;">
-        <div>
-          <strong style="font-size:0.98rem;">Search Results for “${escapeHtml(q)}”</strong>
-          <span class="badge green" style="margin-left:0.4rem;">${total} response(s)</span>
-        </div>
-        <button class="btn btn-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="clearGlobalSearch()">Clear Search ×</button>
-      </div>
-      ${total === 0 ? `<div style="font-size:0.83rem; color:var(--muted);">No matching drives, users, applications, posts, AI agents, programmes, or campus items found.</div>` : `
-        <div style="display:grid; gap:0.45rem; max-height:290px; overflow-y:auto;">
-          ${mentorMatch.map((m) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; padding:0.45rem 0.65rem; border:1px solid var(--border); border-radius:6px; background:var(--surface-alt); font-size:0.8rem;">
-              <span><span class="badge gold">Mentor</span> <strong>${escapeHtml(m.name)}</strong></span>
-              <button class="btn btn-outline" style="padding:0.18rem 0.55rem; font-size:0.72rem;" onclick="switchProfileView('mentor'); navigateTo('profile')">Open Mentor Profile →</button>
-            </div>
-          `).join('')}
-          ${drvMatches.map((d) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; padding:0.45rem 0.65rem; border:1px solid var(--border); border-radius:6px; background:var(--surface-alt); font-size:0.8rem;">
-              <span><span class="badge">Drive</span> <strong>${escapeHtml(d.company)}</strong> — ${escapeHtml(d.role)} (${escapeHtml(d.package)})</span>
-              <button class="btn btn-outline" style="padding:0.18rem 0.55rem; font-size:0.72rem;" onclick="selectedJobId='${escapeHtml(d.id)}'; drivesViewMode='all'; navigateTo('drives')">Open Drive →</button>
-            </div>
-          `).join('')}
-          ${appMatches.map((a) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; padding:0.45rem 0.65rem; border:1px solid var(--border); border-radius:6px; background:var(--surface-alt); font-size:0.8rem;">
-              <span><span class="badge green">Application</span> <strong>${escapeHtml(a.company)}</strong> · ${escapeHtml(a.name)} (${escapeHtml(a.status || 'Submitted')})</span>
-              <div style="display:flex; gap:0.35rem;">
-                ${(a.linkedinUrl || studentProfile.linkedinUrl) ? `<a href="${escapeHtml(a.linkedinUrl || studentProfile.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:0.18rem 0.55rem; font-size:0.72rem; text-decoration:none;">LinkedIn ↗</a>` : ''}
-                <button class="btn btn-outline" style="padding:0.18rem 0.55rem; font-size:0.72rem;" onclick="drivesViewMode='applications'; navigateTo('drives')">Open Application →</button>
-              </div>
-            </div>
-          `).join('')}
-          ${usrMatches.map((u) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; padding:0.45rem 0.65rem; border:1px solid var(--border); border-radius:6px; background:var(--surface-alt); font-size:0.8rem;">
-              <span><span class="badge">User</span> <strong>${escapeHtml(u.name)}</strong> · ${escapeHtml(u.branch)} (${escapeHtml(u.role)})</span>
-              <div style="display:flex; gap:0.35rem; flex-wrap:wrap; align-items:center;">
-                <button class="btn btn-outline" style="padding:0.18rem 0.55rem; font-size:0.72rem;" onclick="${u.isSelf ? 'openMyProfile()' : `viewUserProfile('${escapeHtml(u.id)}')`}">View Profile →</button>
-                ${!u.isSelf ? renderConnectControlHtml(u.id, { defaultBtnClass: 'btn-outline', style: 'padding:0.18rem 0.55rem; font-size:0.72rem;' }) : ''}
-                ${u.linkedinUrl ? `<a href="${escapeHtml(u.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:0.18rem 0.55rem; font-size:0.72rem; text-decoration:none;">LinkedIn ↗</a>` : ''}
-              </div>
-            </div>
-          `).join('')}
-          ${postMatches.map((p) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; padding:0.45rem 0.65rem; border:1px solid var(--border); border-radius:6px; background:var(--surface-alt); font-size:0.8rem;">
-              <span><span class="badge">${escapeHtml(p.category)}</span> <strong>${escapeHtml(p.author)}:</strong> ${escapeHtml((p.project?.title ? p.project.title + ' — ' : '') + p.text.slice(0, 85))}</span>
-              <button class="btn btn-outline" style="padding:0.18rem 0.55rem; font-size:0.72rem;" onclick="feedFilter='all'; navigateTo('feed')">View Post →</button>
-            </div>
-          `).join('')}
-          ${agtMatches.map((a) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; padding:0.45rem 0.65rem; border:1px solid var(--border); border-radius:6px; background:var(--surface-alt); font-size:0.8rem;">
-              <span><span class="badge gold">AI Agent</span> <strong>${escapeHtml(a.name)}</strong> · ${escapeHtml(a.role)}</span>
-              <button class="btn btn-outline" style="padding:0.18rem 0.55rem; font-size:0.72rem;" onclick="activeAgentId='${escapeHtml(a.id)}'; navigateTo('ai-agent')">Chat →</button>
-            </div>
-          `).join('')}
-          ${progMatches.map((pr) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; padding:0.45rem 0.65rem; border:1px solid var(--border); border-radius:6px; background:var(--surface-alt); font-size:0.8rem;">
-              <span><span class="badge">${escapeHtml(pr.code)}</span> <strong>${escapeHtml(pr.title)}</strong></span>
-              <button class="btn btn-outline" style="padding:0.18rem 0.55rem; font-size:0.72rem;" onclick="navigateTo('programmes')">View Programme →</button>
-            </div>
-          `).join('')}
-          ${campMatches.map((c) => `
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; padding:0.45rem 0.65rem; border:1px solid var(--border); border-radius:6px; background:var(--surface-alt); font-size:0.8rem;">
-              <span><span class="badge">Campus</span> <strong>${escapeHtml(c.title)}</strong> · ${escapeHtml(c.sub)}</span>
-              <button class="btn btn-outline" style="padding:0.18rem 0.55rem; font-size:0.72rem;" onclick="navigateTo('campus')">View Campus →</button>
-            </div>
-          `).join('')}
-        </div>
-      `}
-    </section>
-  `;
+// The profile shown in Me may belong to someone else. Only read the signed-in
+// user's default profile here, without changing profileView or profileData.
+async function refreshNetworkFollowers() {
+  if (!currentUser || currentPage !== 'network') return;
+  const request = ++followerRequest;
+  try {
+    const response = await fetch('/api/profile', { headers: authHeaders() });
+    if (!response.ok) throw new Error('Profile unavailable');
+    const { profile } = await response.json();
+    if (request !== followerRequest) return;
+    const ids = new Set(profile.followersPreview.map(user => user.id));
+    if (networkFollowerIds?.size === ids.size && [...ids].every(id => networkFollowerIds.has(id))) return;
+    networkFollowerIds = ids;
+  } catch {
+    if (request !== followerRequest || networkFollowerIds) return;
+    networkFollowerIds = false;
+  }
+  if (currentPage === 'network') renderCurrentPage();
 }
 
 function renderCurrentPage() {
   const root = document.getElementById('pageRoot');
+  if (initialLoad !== 'ready') {
+    root.innerHTML = initialContent(loadingRoute());
+    return;
+  }
+  const interview = getActiveAgent()?.id === INTERVIEW_AGENT
+    ? root.querySelector('interview-preview') : null;
+  const listSearch = document.activeElement?.id === 'networkListSearch' ? document.activeElement : null;
+  const selection = listSearch && [listSearch.selectionStart, listSearch.selectionEnd];
   const q = searchQuery;
-  renderPageInner(root, q);
   if (q && searchFullPage) {
-    root.insertAdjacentHTML('afterbegin', renderGlobalSearchBannerHtml(q));
+    root.innerHTML = renderGlobalSearchBannerHtml(q);
+    return;
+  }
+  if (currentPage === 'network' && !sectionState.network && !root.querySelector('.network-page')) refreshNetworkFollowers();
+  renderPageInner(root, q);
+  // Preserve the live timer, draft and transcript across unrelated UI refreshes.
+  if (interview) root.querySelector('interview-preview')?.replaceWith(interview);
+  if (selection) {
+    const search = document.getElementById('networkListSearch');
+    search?.focus({ preventScroll: true });
+    search?.setSelectionRange(...selection);
   }
 }
 
@@ -1271,7 +1229,7 @@ function renderPageInner(root, q) {
     }
 
     root.innerHTML = `
-      <div class="layout-3col">
+      <div class="layout-3col home-feed">
         <aside>${renderProfileCardHtml()}</aside>
         <main>
           <div class="card card-pad">
@@ -1288,32 +1246,34 @@ function renderPageInner(root, q) {
               <button type="button" class="composer-trigger" onclick="openPostModal()">Start a post</button>
             </div>
             <div class="composer-actions">
-              <button type="button" class="composer-act" onclick="openPostModal('image')">${IC.photo} <span>Upload Image</span></button>
-              <button type="button" class="composer-act" onclick="openPostModal('project')">${IC.code} <span>Upload Project</span></button>
-              <button type="button" class="composer-act" onclick="${studentProfile.role === 'admin' ? 'openNewDriveModal()' : "navigateTo('drives')"}">${IC.briefcaseSm} <span>${studentProfile.role === 'admin' ? 'Post Job' : 'Browse Jobs'}</span></button>
-              <button type="button" class="composer-act" onclick="navigateTo('ai-agent')">${IC.spark} <span>AI Agent</span></button>
+              <button type="button" class="composer-act" onclick="openPostModal('image')">${IC.photo} <span>Image</span></button>
+              <button type="button" class="composer-act" onclick="openPostModal('project')">${IC.code} <span>Project</span></button>
+              <button type="button" class="composer-act" onclick="${studentProfile.role === 'admin' ? 'openNewDriveModal()' : "navigateTo('drives')"}">${IC.briefcaseSm} <span>${studentProfile.role === 'admin' ? 'Post Job' : 'Jobs'}</span></button>
+              <button type="button" class="composer-act" onclick="navigateTo('ai-agent')">${IC.spark} <span>AI Chat</span></button>
             </div>
           </div>
 
-          <section class="card">
-            <img src="${escapeHtml(slide.src)}" alt="${escapeHtml(slide.cap)}" style="width:100%; height:200px; object-fit:cover; display:block; cursor:pointer; border-bottom:1px solid var(--border);"
-              onclick="openLightbox('${escapeHtml(slide.src)}', '${escapeHtml(slide.cap)}')" />
-            <div class="card-pad">
-              <strong style="font-size:0.96rem;">Akshaya College of Engineering &amp; Technology (Autonomous)</strong>
-              <div style="font-size:0.77rem; color:var(--muted); margin-top:2px;">${escapeHtml(slide.cap)}</div>
-              <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:0.4rem; margin-top:0.6rem;">
+          <section class="card campus-banner">
+            <button class="campus-photo" onclick="const img=this.querySelector('img'); openLightbox(img.getAttribute('src'), img.alt)">
+              <img src="${escapeHtml(slide.src)}" alt="${escapeHtml(slide.cap)}" />
+              <span><strong>Akshaya College of Engineering &amp; Technology</strong>
+                ${IC.pin} Kinathukadavu, Coimbatore
+              </span>
+            </button>
+            <div class="campus-controls">
+              <div class="campus-thumbs">
                 ${HERO_SLIDES.map((s, idx) => `
-                  <button style="padding:0; border:2px solid ${idx === heroSlideIdx ? 'var(--primary)' : 'var(--border)'}; border-radius:6px; overflow:hidden; height:44px; background:transparent; cursor:pointer;" onclick="heroSlideIdx=${idx}; renderCurrentPage()">
-                    <img src="${escapeHtml(s.src)}" alt="ACET slide" style="width:100%; height:100%; object-fit:cover; display:block;" />
+                  <button class="campus-thumb" aria-pressed="${idx === heroSlideIdx}" onclick="showCampusSlide(${idx})">
+                    <img src="${escapeHtml(s.src)}" alt="${escapeHtml(s.cap)}" />
                   </button>
                 `).join('')}
               </div>
+              <button class="campus-play" aria-pressed="${campusAutoplay}" onclick="toggleCampusAutoplay(this)">Autoplay</button>
+              <span class="campus-progress" aria-hidden="true" onanimationiteration="showCampusSlide(heroSlideIdx + 1)"></span>
             </div>
           </section>
 
           <div class="feed-divider">
-            <hr />
-            <span>Filter feed:</span>
             <button class="fpill ${feedFilter === 'all' ? 'active' : ''}" onclick="feedFilter='all'; renderCurrentPage()">Top</button>
             <button class="fpill ${feedFilter === 'jobs' ? 'active' : ''}" onclick="feedFilter='jobs'; renderCurrentPage()">Jobs</button>
             <button class="fpill ${feedFilter === 'posts' ? 'active' : ''}" onclick="feedFilter='posts'; renderCurrentPage()">Posts</button>
@@ -1323,7 +1283,9 @@ function renderPageInner(root, q) {
 
           ${renderUndoDeleteBannerHtml()}
           ${renderPollCardHtml()}
-          ${drives.map(renderDriveCardHtml).join('') + posts.map(renderPostCardHtml).join('') || '<div class="card card-pad" style="color:var(--muted);">No items match this filter.</div>'}
+          ${(['posts', 'projects'].includes(feedFilter) ? '' : sectionStatus('drives') || drives.map(renderDriveCardHtml).join('')) +
+            (feedFilter === 'jobs' ? '' : sectionStatus('posts') || posts.map(renderPostCardHtml).join('')) ||
+            '<div class="card card-pad" style="color:var(--muted);">No items match this filter.</div>'}
         </main>
 
         <aside class="right-rail">
@@ -1334,7 +1296,7 @@ function renderPageInner(root, q) {
               <button class="btn btn-ghost" style="padding:0.15rem 0.55rem; font-size:0.71rem;" onclick="navigateTo('network')">View all</button>
             </div>
             <div style="display:grid; gap:0.65rem;">
-              ${networkUsers.slice(0, 3).map((u) => {
+              ${sectionStatus('network') || networkUsers.slice(0, 3).map((u) => {
                 const conn = connectedIds.has(u.id);
                 const ini = u.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
                 return `
@@ -1378,61 +1340,63 @@ function renderPageInner(root, q) {
     }
     const activeJob = drives.find((d) => d.id === selectedJobId) || drives[0] || null;
     root.innerHTML = `
-      <div class="layout-2col">
+      <div class="layout-2col career-page jobs-page">
         <aside>${renderProfileCardHtml()}</aside>
         <main>
-          <div class="card card-pad" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+          <div class="card card-pad career-header">
             <div>
-              <h2 style="margin:0; font-size:1.15rem;">Top job picks &amp; Applications</h2>
-              <div style="font-size:0.8rem; color:var(--muted);">${escapeHtml(studentProfile.branch || 'All Branches')} · ${escapeHtml(studentProfile.cgpa)} CGPA · ${allApplications.length} application(s)</div>
+              <h2>Jobs &amp; Applications</h2>
+              <p>${escapeHtml(studentProfile.branch || 'All Branches')} · ${escapeHtml(studentProfile.cgpa)} CGPA · ${allApplications.length} application(s)</p>
             </div>
-            <div style="display:flex; gap:0.4rem; flex-wrap:wrap; align-items:center;">
+            <div class="career-tabs">
               <button class="fpill ${drivesViewMode === 'all' ? 'active' : ''}" onclick="drivesViewMode='all'; renderCurrentPage()">All (${allDrives.length})</button>
               <button class="fpill ${drivesViewMode === 'eligible' ? 'active' : ''}" onclick="drivesViewMode='eligible'; renderCurrentPage()">Eligible (${allDrives.filter(isDriveEligible).length})</button>
               <button class="fpill ${drivesViewMode === 'applications' ? 'active' : ''}" onclick="drivesViewMode='applications'; renderCurrentPage()">My Applications (${allApplications.length})</button>
-              ${studentProfile.role === 'admin' ? `<button class="btn btn-primary" onclick="openNewDriveModal()">${IC.plus} Post a job</button>` : ''}
             </div>
+            ${studentProfile.role === 'admin' ? `<button class="btn btn-primary" onclick="openNewDriveModal()">${IC.plus} Post a job</button>` : ''}
           </div>
 
-          ${drivesViewMode === 'applications' ? `
-            <div class="card card-pad">
-              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+          ${sectionStatus(drivesViewMode === 'applications' ? 'applications' : 'drives') || (drivesViewMode === 'applications' ? `
+            <div class="applications">
+              <div class="career-header">
                 <strong style="font-size:0.98rem;">My Applications &amp; LinkedIn Responses (${allApplications.length})</strong>
                 ${studentProfile.linkedinUrl ? `<a href="${escapeHtml(studentProfile.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="font-size:0.75rem; text-decoration:none;">Your LinkedIn Profile ↗</a>` : ''}
               </div>
-              <div style="display:grid; gap:0.6rem;">
+              <div class="application-list">
                 ${allApplications.filter((a) => !q || (a.company + ' ' + (a.role || '') + ' ' + a.name + ' ' + a.branch + ' ' + (a.status || '')).toLowerCase().includes(q)).length ? allApplications.filter((a) => !q || (a.company + ' ' + (a.role || '') + ' ' + a.name + ' ' + a.branch + ' ' + (a.status || '')).toLowerCase().includes(q)).map((a) => `
-                  <div style="padding:0.75rem 0.9rem; border-radius:8px; background:var(--surface-alt); border:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem;">
-                    <div>
-                      <strong style="font-size:0.9rem; color:var(--primary);">${escapeHtml(a.company)}${a.role ? ` — ${escapeHtml(a.role)}` : ''}</strong>
+                  <div class="card card-pad application-card">
+                    <div class="company-tile" aria-hidden="true">${escapeHtml(a.company.slice(0, 1).toUpperCase())}</div>
+                    <div class="application-info">
+                      <strong>${escapeHtml(a.role || a.company)}</strong>
+                      ${a.role ? `<div>${escapeHtml(a.company)}</div>` : ''}
                       <div style="font-size:0.78rem; color:var(--muted); margin-top:2px;">Applicant: ${escapeHtml(a.name)} (${escapeHtml(a.branch)} · ${escapeHtml(a.cgpa)} CGPA)${a.phone ? ` · Contact: <a href="tel:${escapeHtml(a.phone)}" style="color:var(--primary); font-weight:600; text-decoration:none;">${escapeHtml(a.phone)}</a>` : ''} · Applied: ${escapeHtml((a.submittedAt || '').slice(0, 10))}</div>
                     </div>
-                    <div style="display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap;">
-                      <span class="badge ${a.status === 'Selected' || a.status === 'Shortlisted' ? 'green' : ''}">${escapeHtml(a.status || 'Submitted')}</span>
+                    <span class="badge ${a.status === 'Selected' || a.status === 'Shortlisted' ? 'green' : a.status === 'Rejected' ? 'rejected' : ''}">${escapeHtml(a.status || 'Submitted')}</span>
+                    <div class="application-actions">
                       ${a.resumeUrl ? `<a href="${escapeHtml(a.resumeUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:0.24rem 0.65rem; font-size:0.74rem; text-decoration:none;" title="${escapeHtml(a.resumeName || 'Resume')}">Resume ↗</a>` : ''}
                       ${(a.linkedinUrl || studentProfile.linkedinUrl) ? `<a href="${escapeHtml(a.linkedinUrl || studentProfile.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="padding:0.24rem 0.65rem; font-size:0.74rem; text-decoration:none;">LinkedIn ↗</a>` : ''}
-                      <button class="btn btn-ghost" style="padding:0.24rem 0.6rem; font-size:0.74rem;" onclick="selectedJobId='${escapeHtml(a.driveId)}'; drivesViewMode='all'; renderCurrentPage()">View Job</button>
-                      <button class="btn btn-ghost" style="padding:0.24rem 0.6rem; font-size:0.74rem; color:var(--red);" onclick="deleteApplication('${escapeHtml(a.id)}')">Remove</button>
+                      <button class="btn btn-primary" onclick="selectedJobId='${escapeHtml(a.driveId)}'; drivesViewMode='all'; renderCurrentPage()">View Job</button>
+                      <button class="btn remove-application" onclick="deleteApplication('${escapeHtml(a.id)}')">Remove</button>
                     </div>
                   </div>
-                `).join('') : `<div style="color:var(--muted); font-size:0.84rem;">No applications submitted yet. Switch to All Drives and click Easy Apply to submit with your LinkedIn link.</div>`}
+                `).join('') : jobsEmptyState(q, true)}
               </div>
             </div>
           ` : `
-            <div class="jobs-split">
-              <div class="card" style="margin:0;">
+            <div class="jobs-split ${activeJob ? '' : 'no-jobs'}">
+              <div class="job-list">
                 ${drives.map((d) => {
                   const sel = activeJob && activeJob.id === d.id;
                   const ok = isDriveEligible(d);
                   return `
-                    <div class="job-row ${sel ? 'selected' : ''}" onclick="selectedJobId='${escapeHtml(d.id)}'; renderCurrentPage()">
+                    <div class="job-row card ${sel ? 'selected' : ''}" onclick="selectedJobId='${escapeHtml(d.id)}'; renderCurrentPage()">
                       <div style="display:flex; gap:0.6rem; align-items:flex-start;">
                         ${d.logoUrl
                           ? `<img src="${escapeHtml(d.logoUrl)}" alt="${escapeHtml(d.company)}" style="width:36px; height:36px; object-fit:contain; border-radius:6px; border:1px solid var(--border); background:#ffffff; padding:2px; flex-shrink:0;" />`
-                          : `<div class="avatar-sm" style="width:36px; height:36px; border-radius:6px; font-size:0.74rem;">${escapeHtml(d.company.slice(0, 2).toUpperCase())}</div>`}
+                          : `<div class="company-tile">${escapeHtml(d.company.slice(0, 1).toUpperCase())}</div>`}
                         <div style="flex:1; min-width:0;">
                           <div style="display:flex; justify-content:space-between; gap:0.4rem; align-items:center;">
-                            <strong style="font-size:0.9rem; color:var(--primary);">${escapeHtml(d.role)}</strong>
+                            <strong>${escapeHtml(d.role)}</strong>
                             <span class="badge ${ok ? 'green' : 'gold'}">${ok ? 'Eligible' : `Min ${d.minCgpa}`}</span>
                           </div>
                           <div style="font-size:0.8rem; font-weight:600; margin-top:2px;">${escapeHtml(d.company)}</div>
@@ -1440,7 +1404,7 @@ function renderPageInner(root, q) {
                         </div>
                       </div>
                     </div>`;
-                }).join('') || '<div class="card-pad">No jobs match search or filter.</div>'}
+                }).join('') || jobsEmptyState(q, false)}
               </div>
 
               <div>
@@ -1453,7 +1417,7 @@ function renderPageInner(root, q) {
                 ` : ''}
               </div>
             </div>
-          `}
+          `)}
         </main>
       </div>
     `;
@@ -1461,39 +1425,57 @@ function renderPageInner(root, q) {
   }
 
   if (currentPage === 'network') {
+    if (sectionState.network) {
+      root.innerHTML = sectionStatus('network');
+      return;
+    }
     const netStaff = networkUsers.filter((u) => u.role === 'staff');
     const netStu = networkUsers.filter((u) => u.role === 'student');
     const netAdm = networkUsers.filter((u) => u.role === 'admin');
-    const people = networkUsers.filter((u) =>
-      (networkRoleFilter === 'all' || u.role === networkRoleFilter) &&
-      (!q || `${u.name} ${u.branch} ${u.role} ${u.designation || ''} ${u.headline}`.toLowerCase().includes(q))
-    );
+    const list = networkLists[networkActiveRow];
+    const localQuery = networkListQuery.trim().toLowerCase();
+    const matches = networkUsers.filter(u => {
+      const text = `${u.name} ${u.branch} ${u.role} ${u.designation || ''} ${u.headline}`.toLowerCase();
+      return text.includes(q) && text.includes(localQuery);
+    });
+    const lists = {
+      connections: matches.filter(u => connectedIds.has(u.id)),
+      followers: matches.filter(u => networkFollowerIds && networkFollowerIds.has(u.id)),
+      following: matches.filter(u => followingIds.has(u.id))
+    };
+    const people = list ? lists[networkActiveRow] : matches.filter(u => networkRoleFilter === 'all' || u.role === networkRoleFilter);
+    const listCount = key => key === 'followers' && currentUser && !networkFollowerIds
+      ? '–' : lists[key].length;
+    const empty = networkActiveRow === 'followers' && currentUser && !networkFollowerIds
+      ? (networkFollowerIds === null ? skeleton('rows') : retryPanel('Followers could not be loaded.', 'networkFollowerIds=null; renderCurrentPage(); refreshNetworkFollowers()'))
+      : list && !q && !localQuery ? list.empty : 'No users match this category or search.';
     root.innerHTML = `
-      <div class="layout-2col">
+      <div class="layout-2col career-page network-page">
         <aside>
-          <div class="card card-pad">
-            <strong style="font-size:0.92rem; display:block; margin-bottom:0.5rem;">Application User Network</strong>
-            <div class="kv-row" onclick="networkRequestsTab='incoming'; renderCurrentPage()"><span>Invitations</span><strong style="${incomingRequests.length ? 'color:var(--red);' : ''}">${incomingRequests.length}</strong></div>
-            <div class="kv-row" onclick="networkRequestsTab='sent'; renderCurrentPage()"><span>Sent Requests</span><strong>${sentRequests.length}</strong></div>
-            <div class="kv-row" onclick="networkRoleFilter='staff'; renderCurrentPage()"><span>Staff &amp; Faculty</span><strong>${netStaff.length}</strong></div>
-            <div class="kv-row" onclick="networkRoleFilter='student'; renderCurrentPage()"><span>Students</span><strong>${netStu.length}</strong></div>
-            <div class="kv-row" onclick="drivesViewMode='applications'; navigateTo('drives')"><span>My Applications</span><strong>${allApplications.length}</strong></div>
-            <div class="kv-row"><span>Connected Users</span><strong>${connectedIds.size}</strong></div>
-            <div class="kv-row"><span>Registered Users</span><strong>${networkUsers.length + (currentUser ? 1 : 0)}</strong></div>
-            <div class="kv-row"><span>Following</span><strong>${followingIds.size}</strong></div>
+          <div class="card card-pad network-menu">
+            <h2>My Network</h2>
+            <button aria-pressed="${networkActiveRow === 'incoming'}" onclick="selectNetworkRow('incoming')">${lineIcon('M2 5h20v14H2zM2 6l10 7 10-7')}Invitations<strong>${incomingRequests.length}</strong></button>
+            <button aria-pressed="${networkActiveRow === 'sent'}" onclick="selectNetworkRow('sent')">${IC.send}Sent Requests<strong>${sentRequests.length}</strong></button>
+            <button aria-pressed="${networkActiveRow === 'staff'}" onclick="selectNetworkRow('staff')">${lineIcon('M3 7h18v14H3zM8 7V3h8v4M3 12q9 4 18 0')}Staff &amp; Faculty<strong>${netStaff.length}</strong></button>
+            <button aria-pressed="${networkActiveRow === 'student'}" onclick="selectNetworkRow('student')">${lineIcon('M1 9l11-6 11 6-11 6zM6 12v6q6 4 12 0v-6M22 10v8')}Students<strong>${netStu.length}</strong></button>
+            <button onclick="drivesViewMode='applications'; navigateTo('drives')">${IC.file}My Applications<strong>${allApplications.length}</strong></button>
+            <button class="network-group" aria-pressed="${networkActiveRow === 'connections'}" onclick="selectNetworkRow('connections')">${lineIcon('M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 9l2 2 5-5')}Connected Users<strong>${listCount('connections')}</strong></button>
+            <button aria-pressed="${networkActiveRow === 'followers'}" onclick="selectNetworkRow('followers')">${lineIcon('M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M17 4a4 4 0 0 1 0 8M18 14q4 1 4 7')}Followers<strong>${listCount('followers')}</strong></button>
+            <button aria-pressed="${networkActiveRow === 'following'}" onclick="selectNetworkRow('following')">${lineIcon('M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M19 7v6M16 10h6')}Following<strong>${listCount('following')}</strong></button>
+            <button aria-pressed="${['all','admin'].includes(networkActiveRow)}" onclick="selectNetworkRow('all')">${lineIcon('M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M1 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a4 4 0 0 1 0 8M18 14q5 1 5 7')}Registered Users<strong>${networkUsers.length}</strong></button>
           </div>
         </aside>
         <main>
-          ${currentUser ? `
+          ${currentUser && !list ? `
             <div class="card card-pad" id="networkInvitationsCard">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.55rem; margin-bottom:0.7rem;">
                 <div>
                   <h2 style="margin:0; font-size:1.02rem;">Invitations &amp; Connection Requests</h2>
                   <p style="margin:2px 0 0; font-size:0.76rem; color:var(--muted);">Accept or ignore incoming connection requests, or withdraw pending invitations you sent.</p>
                 </div>
-                <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
-                  <button type="button" class="fpill ${networkRequestsTab === 'incoming' ? 'active' : ''}" onclick="networkRequestsTab='incoming'; renderCurrentPage()">Received (${incomingRequests.length})</button>
-                  <button type="button" class="fpill ${networkRequestsTab === 'sent' ? 'active' : ''}" onclick="networkRequestsTab='sent'; renderCurrentPage()">Sent (${sentRequests.length})</button>
+                <div class="career-tabs">
+                  <button type="button" class="fpill ${networkRequestsTab === 'incoming' ? 'active' : ''}" onclick="selectNetworkRow('incoming')">Received (${incomingRequests.length})</button>
+                  <button type="button" class="fpill ${networkRequestsTab === 'sent' ? 'active' : ''}" onclick="selectNetworkRow('sent')">Sent (${sentRequests.length})</button>
                 </div>
               </div>
               ${networkRequestsTab === 'incoming' ? (
@@ -1528,7 +1510,7 @@ function renderPageInner(root, q) {
                         </div>`;
                     }).join('')}
                   </div>
-                ` : '<div style="font-size:0.8rem; color:var(--muted); padding:0.4rem 0;">No pending connection invitations.</div>'
+                ` : `<div class="invite-empty">${IC.check} No pending connection invitations.</div>`
               ) : (
                 sentRequests.length ? `
                   <div style="display:grid; gap:0.55rem;">
@@ -1560,24 +1542,32 @@ function renderPageInner(root, q) {
                         </div>`;
                     }).join('')}
                   </div>
-                ` : '<div style="font-size:0.8rem; color:var(--muted); padding:0.4rem 0;">No outgoing pending connection requests.</div>'
+                ` : `<div class="invite-empty">${IC.send} No outgoing pending connection requests.</div>`
               )}
             </div>
           ` : ''}
-          <div class="card card-pad">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.65rem; margin-bottom:0.85rem;">
+          <div class="network-directory">
+            <div class="career-header">
+              ${list ? `
+                <div class="career-tabs" aria-label="Network lists">
+                  ${Object.entries(networkLists).map(([key, item]) => `
+                    <button class="fpill ${key === networkActiveRow ? 'active' : ''}" aria-pressed="${key === networkActiveRow}" onclick="selectNetworkRow('${key}')">${item.label} (${listCount(key)})</button>
+                  `).join('')}
+                </div>
+                <input class="inp" id="networkListSearch" type="search" placeholder="Search ${list.label.toLowerCase()}" aria-label="Search ${list.label.toLowerCase()}" value="${escapeHtml(networkListQuery)}" oninput="networkListQuery=this.value; renderCurrentPage()" />
+              ` : `
               <div>
                 <h2 style="margin:0 0 0.2rem; font-size:1.1rem;">ACET Staff &amp; Student Directory (${people.length})</h2>
                 <p style="margin:0; font-size:0.8rem; color:var(--muted);">Real registered ACET faculty/staff, students, and Placement Cell officers.</p>
               </div>
-              <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
-                <button class="fpill ${networkRoleFilter === 'all' ? 'active' : ''}" onclick="networkRoleFilter='all'; renderCurrentPage()">All (${networkUsers.length})</button>
-                <button class="fpill ${networkRoleFilter === 'staff' ? 'active' : ''}" onclick="networkRoleFilter='staff'; renderCurrentPage()">Staff (${netStaff.length})</button>
-                <button class="fpill ${networkRoleFilter === 'student' ? 'active' : ''}" onclick="networkRoleFilter='student'; renderCurrentPage()">Students (${netStu.length})</button>
-                ${netAdm.length ? `<button class="fpill ${networkRoleFilter === 'admin' ? 'active' : ''}" onclick="networkRoleFilter='admin'; renderCurrentPage()">Admins (${netAdm.length})</button>` : ''}
-              </div>
+              <div class="career-tabs">
+                <button class="fpill ${networkRoleFilter === 'all' ? 'active' : ''}" onclick="selectNetworkRow('all')">All (${networkUsers.length})</button>
+                <button class="fpill ${networkRoleFilter === 'staff' ? 'active' : ''}" onclick="selectNetworkRow('staff')">Staff (${netStaff.length})</button>
+                <button class="fpill ${networkRoleFilter === 'student' ? 'active' : ''}" onclick="selectNetworkRow('student')">Students (${netStu.length})</button>
+                ${netAdm.length ? `<button class="fpill ${networkRoleFilter === 'admin' ? 'active' : ''}" onclick="selectNetworkRow('admin')">Admins (${netAdm.length})</button>` : ''}
+              </div>`}
             </div>
-            <div class="grid-3">
+            <div class="people-grid">
               ${people.map((u) => {
                 const conn = connectedIds.has(u.id);
                 const fol = followingIds.has(u.id);
@@ -1588,8 +1578,8 @@ function renderPageInner(root, q) {
                     ? `Placement Cell · ${u.branch}`
                     : `${u.branch} · ${u.cgpa} CGPA`;
                 return `
-                  <div class="card card-pad" style="margin:0; border:1px solid var(--border);">
-                    <div style="display:flex; gap:0.6rem; align-items:center; margin-bottom:0.45rem;">
+                  <div class="card card-pad person-card">
+                    <div class="person-identity">
                       <div class="avatar-sm" style="overflow:hidden;">
                         ${u.avatarUrl ? `<img src="${escapeHtml(u.avatarUrl)}" alt="${escapeHtml(u.name)}" style="width:100%; height:100%; object-fit:cover;" />` : escapeHtml(ini)}
                       </div>
@@ -1603,7 +1593,7 @@ function renderPageInner(root, q) {
                     </div>
                     <p style="margin:0 0 0.4rem; font-size:0.77rem; color:var(--muted);">${escapeHtml(u.headline)}</p>
                     <div style="font-size:0.72rem; color:var(--primary); font-weight:600; margin-bottom:0.5rem;">${u.connectionsCount ?? 0} connections · ${u.followersCount ?? 0} followers${u.role === 'student' ? ` · ${u.appliedCount} app(s)` : ''}</div>
-                    <div style="display:grid; gap:0.35rem;">
+                    <div class="person-actions">
                       <button class="btn btn-primary" style="width:100%;" onclick="viewUserProfile('${escapeHtml(u.id)}')">View Profile</button>
                       ${incomingRequestIds.has(u.id) ? `
                         <div style="display:flex; gap:0.35rem;">
@@ -1623,7 +1613,7 @@ function renderPageInner(root, q) {
                       ${u.linkedinUrl ? `<a href="${escapeHtml(u.linkedinUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" style="width:100%; font-size:0.74rem; text-decoration:none;">LinkedIn Profile ↗</a>` : ''}
                     </div>
                   </div>`;
-              }).join('') || '<div style="font-size:0.82rem; color:var(--muted);">No users match this category or search.</div>'}
+              }).join('') || `<div class="card card-pad network-empty" role="status">${empty}</div>`}
             </div>
           </div>
         </main>
@@ -1717,18 +1707,18 @@ function renderPageInner(root, q) {
   if (currentPage === 'ai-agent') {
     const filteredAgents = allAgents.filter((a) => !q || (a.name + ' ' + a.role + ' ' + a.focus).toLowerCase().includes(q));
     root.innerHTML = `
-      <div class="layout-2col">
+      <div class="layout-2col ai-studio">
         <aside>
           <div class="card card-pad">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.45rem;">
-              <strong style="font-size:0.94rem;">Connect AI Agent</strong>
+              <strong class="studio-title">Connect AI Agent</strong>
               <span class="badge ${connectedApiKey ? 'green' : ''}">${connectedApiKey ? 'Gemini Live' : 'Local Engine'}</span>
             </div>
             <p style="margin:0 0 0.65rem; font-size:0.77rem; color:var(--muted);">
               Connect a <strong>Gemini API Key</strong> for Gemini 2.0 Flash responses, or use the built-in ACET Career Engine.
             </p>
             <div style="display:grid; gap:0.5rem;">
-              <input id="geminiKeyInput" class="inp" type="password" value="${escapeHtml(connectedApiKey)}" placeholder="Paste Gemini API Key (optional)..." />
+              <label class="studio-field">${studioIcon('key')}<input id="geminiKeyInput" aria-label="Gemini API key" class="inp" type="password" value="${escapeHtml(connectedApiKey)}" placeholder="Paste Gemini API Key (optional)..." /></label>
               <div style="display:flex; gap:0.45rem;">
                 <button class="btn btn-primary" style="flex:1;" onclick="connectAgentKey()">Test &amp; Connect</button>
                 <button class="btn btn-ghost" onclick="disconnectAgentKey()">Reset</button>
@@ -1738,15 +1728,15 @@ function renderPageInner(root, q) {
           </div>
 
           <div class="card card-pad">
-            <strong style="font-size:0.94rem; display:block; margin-bottom:0.35rem;">Create New AI Agent</strong>
+            <strong class="studio-title">Create New AI Agent</strong>
             <p style="margin:0 0 0.65rem; font-size:0.77rem; color:var(--muted);">
               Build a custom ACET AI Agent for placement prep, coding, or campus help.
             </p>
             <form onsubmit="createCustomAgent(event)" style="display:grid; gap:0.55rem;">
-              <input id="newAgentName" class="inp" required placeholder="Agent Name (e.g., Zoho DSA Mentor)" />
-              <input id="newAgentRole" class="inp" required placeholder="Role (e.g., Coding Interview Coach)" />
-              <input id="newAgentFocus" class="inp" placeholder="Focus (e.g., Java, SQL, Puzzles)" />
-              <textarea id="newAgentPrompt" class="inp" rows="3" required placeholder="System Prompt / Instructions..."></textarea>
+              <label class="studio-field">${studioIcon('user')}<input id="newAgentName" class="inp" required aria-label="Agent name" placeholder="Agent Name (e.g., Zoho DSA Mentor)" /></label>
+              <label class="studio-field">${studioIcon('briefcase')}<input id="newAgentRole" class="inp" required aria-label="Role" placeholder="Role (e.g., Coding Interview Coach)" /></label>
+              <label class="studio-field">${studioIcon('target')}<input id="newAgentFocus" class="inp" aria-label="Focus" placeholder="Focus (e.g., Java, SQL, Puzzles)" /></label>
+              <label class="studio-field">${studioIcon('note')}<textarea id="newAgentPrompt" class="inp" rows="3" required aria-label="System prompt" placeholder="System Prompt / Instructions..."></textarea></label>
               <button type="submit" class="btn btn-green" style="width:100%;">${IC.plus} Create &amp; Connect Agent</button>
             </form>
           </div>
@@ -1760,7 +1750,8 @@ function renderPageInner(root, q) {
             </div>
             <div class="grid-2">
               ${filteredAgents.map((a) => `
-                <div class="agent-item ${a.id === activeAgentId ? 'active' : ''}" onclick="selectAgent('${escapeHtml(a.id)}')">
+                <div class="agent-item ${a.id === getActiveAgent()?.id ? 'active' : ''}" data-agent="${escapeHtml(a.id)}" onclick="selectAgent('${escapeHtml(a.id)}')">
+                  ${agentTile(a.id)}
                   <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.25rem;">
                     <strong style="font-size:0.86rem;">${escapeHtml(a.name)}</strong>
                     <span class="badge ${a.badge === 'Custom' ? 'gold' : 'green'}">${escapeHtml(a.badge)}</span>
@@ -2038,7 +2029,7 @@ function renderPageInner(root, q) {
   if (currentPage === 'profile') {
     const p = profileData;
     if (!p) {
-      root.innerHTML = `<div class="card card-pad">Loading LinkedIn Profile...</div>`;
+      root.innerHTML = profileFailed ? retryPanel('Unable to load this profile.', 'loadProfileData(profileView, viewedUserId)') : skeleton('profile');
       return;
     }
     if (p._notFound) {
@@ -2353,7 +2344,7 @@ function renderPageInner(root, q) {
                     </div>
                     <div class="comments-drawer ${isCommentsOpenForPost(ap) ? 'open' : ''}" id="act-comments-${escapeHtml(ap.id)}" style="margin-top:0.5rem; border-radius:8px;">
                       <div style="display:grid; gap:0.45rem; margin-bottom:0.55rem;">
-                        ${renderCommentsListHtml(ap.comments || [])}
+                        ${renderCommentsListHtml(ap)}
                       </div>
                       <div style="display:flex; gap:0.4rem;">
                         <input id="act-cinput-${escapeHtml(ap.id)}" class="inp" placeholder="Add a comment..." onkeydown="if(event.key==='Enter') addComment('${escapeHtml(ap.id)}', 'act-cinput-')" />
@@ -2374,7 +2365,7 @@ function renderPageInner(root, q) {
                       <span><strong>${escapeHtml(p.name)}</strong> commented on <strong>${escapeHtml(post.author)}</strong>’s post</span>
                       ${comment.createdAt ? `<span>${escapeHtml(comment.createdAt.slice(0, 10))}</span>` : ''}
                     </div>
-                    <div style="font-size:0.84rem; font-weight:500; padding:0.45rem 0.65rem; border-left:3px solid var(--primary); background:var(--surface); border-radius:6px; overflow-wrap:anywhere;">“${escapeHtml(comment.text)}”</div>
+                    ${commentHtml(post, comment)}
                     <div class="act-card-foot">
                       <span>Post: ${escapeHtml((post.text || '').slice(0, 95))}${(post.text || '').length > 95 ? '...' : ''}</span>
                       <button type="button" class="btn btn-outline btn-compact" onclick="openPostFromActivity('${escapeHtml(post.id)}')">Open Post →</button>
@@ -2647,10 +2638,17 @@ async function toggleFollowAuthor(author, ownerId = '') {
 }
 
 function selectAgent(id) {
+  if (id === INTERVIEW_AGENT && document.querySelector('interview-preview')) return;
   activeAgentId = id;
   const ag = getActiveAgent();
-  chatMessages.push({ role: 'bot', text: `Connected to ${ag.name} (${ag.role}). Focus: ${ag.focus}.` });
-  renderCurrentPage();
+  if (id !== INTERVIEW_AGENT) chatMessages.push({ role: 'bot', agentId: id, text: `Connected to ${ag.name} (${ag.role}). Focus: ${ag.focus}.` });
+  const panel = document.querySelector('.studio-chat, .home-agent');
+  if (!panel) return renderCurrentPage();
+  document.querySelectorAll('.ai-studio .agent-item').forEach(item => {
+    item.classList.toggle('active', item.dataset.agent === id);
+  });
+  panel.outerHTML = renderChatWidgetHtml(currentPage === 'ai-agent');
+  scrollChatBottom();
 }
 
 async function connectAgentKey() {
@@ -2696,7 +2694,7 @@ async function createCustomAgent(e) {
   allAgents.unshift(created);
   activeAgentId = created.id;
   pushNotif(`Created custom AI Agent: ${created.name}`);
-  chatMessages.push({ role: 'bot', text: `Created & connected "${created.name}" (${created.role})!` });
+  chatMessages.push({ role: 'bot', agentId: created.id, text: `Created & connected "${created.name}" (${created.role})!` });
   renderCurrentPage();
 }
 
@@ -2713,26 +2711,32 @@ function quickAsk(txt) {
   if (inp) { inp.value = txt; sendChat(); }
 }
 
-async function sendChat() {
+async function sendChat(retry = null) {
+  const agentId = retry?.agentId || activeAgentId;
   const inp = document.getElementById('chatInput');
-  const text = inp ? inp.value.trim() : '';
+  const text = retry?.text || inp?.value.trim();
   if (!text) return;
-  chatMessages.push({ role: 'user', text });
-  inp.value = '';
+  if (!retry) chatMessages.push({ role: 'user', text });
+  failedChat = null;
+  chatPending++;
   renderCurrentPage();
+  scrollChatBottom();
   try {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify({ message: text, agentId: activeAgentId, apiKey: connectedApiKey, studentProfile })
+      body: JSON.stringify({ message: text, agentId, apiKey: connectedApiKey, studentProfile })
     });
     const data = await res.json();
+    if (!res.ok || !data.reply) throw new Error('Chat unavailable');
     agentConnectionStatus = data.mode === 'gemini-live' ? 'Gemini 2.0 Flash Live' : 'Connected (ACET Career Engine)';
-    chatMessages.push({ role: 'bot', text: data.reply || data.error });
+    chatMessages.push({ role: 'bot', agentId, text: data.reply || data.error });
   } catch {
-    chatMessages.push({ role: 'bot', text: 'Unable to reach AI coach.' });
+    failedChat = { text, agentId };
   }
+  chatPending--;
   renderCurrentPage();
+  scrollChatBottom();
 }
 
 function updateNetworkInvBadge() {
@@ -2745,6 +2749,7 @@ function updateNetworkInvBadge() {
 
 function syncNetworkStateFromPayload(data) {
   if (!data || typeof data !== 'object') return false;
+  refreshNetworkFollowers();
   const sig = () => JSON.stringify([
     networkUsers.map((u) => u.id).sort(),
     [...connectedIds].sort(),
@@ -2833,7 +2838,7 @@ async function respondConnectionRequest(targetUserId, decision) {
   if (res.ok) {
     const data = await res.json();
     readNotifIds.add(`connreq:${targetUserId}`);
-    saveReadNotifs();
+    saveNotificationState();
     syncNetworkStateFromPayload(data);
     buildNotifications();
     if (currentPage === 'profile') {
@@ -2910,16 +2915,31 @@ function renderNetworkViewModal() {
 }
 
 async function refreshDashboardAnalytics() {
+  if (metricsState === 'loading') return;
+  const modal = document.getElementById('analyticsModal');
+  const inModal = modal.style.display === 'grid';
+  metricsState = 'loading';
+  if (inModal) renderAnalyticsModal();
+  else document.getElementById('pageRoot').innerHTML = skeleton('profile');
   try {
     const pr = await fetch('/api/posts');
-    if (pr.ok) allPosts = await pr.json();
-  } catch {}
-  await loadProfileData(profileView, viewedUserId);
+    if (!pr.ok) throw new Error();
+    allPosts = await pr.json();
+    if (!await loadProfileData(profileView, viewedUserId)) throw new Error();
+    metricsState = 'ready';
+  } catch {
+    metricsState = 'failed';
+    if (currentPage === 'profile' && !inModal) {
+      document.getElementById('pageRoot').innerHTML = retryPanel('Unable to refresh metrics.', 'refreshDashboardAnalytics()');
+    }
+  }
+  if (modal.style.display === 'grid') renderAnalyticsModal();
 }
 
 let activeAnalyticsTab = 'views';
 function openAnalyticsModal(tab = 'views') {
   if (!profileData) return;
+  if (document.getElementById('analyticsModal').style.display !== 'grid') metricsState = 'ready';
   activeAnalyticsTab = ['views', 'posts', 'search'].includes(tab) ? tab : 'views';
   renderAnalyticsModal();
   document.getElementById('analyticsModal').style.display = 'grid';
@@ -2927,84 +2947,6 @@ function openAnalyticsModal(tab = 'views') {
 function closeAnalyticsModal() {
   document.getElementById('analyticsModal').style.display = 'none';
 }
-function renderAnalyticsModal() {
-  const p = profileData;
-  if (!p) return;
-  const dash = p.dashboard || {};
-  const isAdminUser = Boolean(currentUser && currentUser.role === 'admin');
-  document.getElementById('analyticsModalTitle').textContent = `${p.name} — Dashboard Analytics`;
-  document.getElementById('analyticsTabs').innerHTML = `
-    <button type="button" class="fpill ${activeAnalyticsTab === 'views' ? 'active' : ''}" onclick="activeAnalyticsTab='views'; renderAnalyticsModal()">Profile Views (${dash.profileViews ?? 0})</button>
-    <button type="button" class="fpill ${activeAnalyticsTab === 'posts' ? 'active' : ''}" onclick="activeAnalyticsTab='posts'; renderAnalyticsModal()">Post Impressions (${dash.postImpressions ?? 0})</button>
-    <button type="button" class="fpill ${activeAnalyticsTab === 'search' ? 'active' : ''}" onclick="activeAnalyticsTab='search'; renderAnalyticsModal()">Search Appearances (${dash.searchAppearances ?? 0})</button>
-  `;
-  const bodyEl = document.getElementById('analyticsBody');
-  if (activeAnalyticsTab === 'views') {
-    const viewers = dash.recentViewers || [];
-    bodyEl.innerHTML = `
-      <div class="grid-2" style="gap:0.5rem;">
-        <div class="contact-row">
-          <span class="contact-lbl">Total Profile Views</span>
-          <strong style="font-size:1.2rem; color:var(--primary);">${escapeHtml(dash.profileViews ?? 0)} view(s)</strong>
-          <span style="font-size:0.72rem; color:var(--muted);">Updated automatically when members or recruiters visit your profile.</span>
-        </div>
-        <div class="contact-row">
-          <span class="contact-lbl">Network Reach</span>
-          <strong style="font-size:1.05rem; color:var(--primary);">${escapeHtml(p.connectionsCount ?? 0)} connections · ${escapeHtml(p.followersCount ?? 0)} followers</strong>
-          <span style="font-size:0.72rem; color:var(--muted);">Synced with My Network &amp; Followers.</span>
-        </div>
-      </div>
-      <strong style="font-size:0.82rem; margin-top:0.25rem;">Recent Profile Viewers (${viewers.length})</strong>
-      ${viewers.length ? viewers.map((v) => `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; padding:0.5rem 0.65rem; border-radius:8px; background:var(--surface-alt); border:1px solid var(--border);">
-          <div style="min-width:0;">
-            <strong style="font-size:0.82rem;">${escapeHtml(v.name)}</strong>
-            <span class="${v.id ? roleBadgeClass(v.role) : 'badge'}" style="margin-left:0.3rem;">${v.id ? roleLabelText(v) : 'Visitor'}</span>
-            <div style="font-size:0.71rem; color:var(--muted);">${escapeHtml((v.viewedAt || '').replace('T', ' ').slice(0, 16))}</div>
-          </div>
-          ${v.id ? `<button type="button" class="btn btn-outline" style="padding:0.2rem 0.55rem; font-size:0.72rem;" onclick="closeAnalyticsModal(); viewUserProfile('${escapeHtml(v.id)}')">View</button>` : '<span style="font-size:0.71rem; color:var(--muted);">Guest view</span>'}
-        </div>
-      `).join('') : `<div style="font-size:0.8rem; color:var(--muted); padding:0.5rem 0;">No external profile visits logged yet. When students, staff, or recruiters open your profile, they appear here automatically.</div>`}
-    `;
-  } else if (activeAnalyticsTab === 'posts') {
-    const ownPosts = allPosts.filter((post) => post.ownerId === p.id || (!post.ownerId && currentUser?.role === 'admin' && profileView === 'default'));
-    bodyEl.innerHTML = `
-      <div class="grid-3" style="gap:0.5rem;">
-        <div class="contact-row"><span class="contact-lbl">Posts</span><strong>${escapeHtml(dash.postsCount ?? ownPosts.length)}</strong></div>
-        <div class="contact-row"><span class="contact-lbl">Total Likes</span><strong>${escapeHtml(dash.totalLikes ?? 0)}</strong></div>
-        <div class="contact-row"><span class="contact-lbl">Comments</span><strong>${escapeHtml(dash.totalComments ?? 0)}</strong></div>
-      </div>
-      ${ownPosts.length ? ownPosts.slice(0, 6).map((post) => `
-        <div style="padding:0.55rem 0.7rem; border-radius:8px; background:var(--surface-alt); border:1px solid var(--border);">
-          <div style="display:flex; justify-content:space-between; gap:0.4rem;">
-            <strong style="font-size:0.8rem;">${escapeHtml(post.category || 'Post')}</strong>
-            <span style="font-size:0.72rem; color:var(--primary); font-weight:600;">${escapeHtml((Number(post.impressions) || 0) + (Number(post.likes) || 0) + (post.comments || []).length)} impressions</span>
-          </div>
-          <div style="font-size:0.76rem; color:var(--muted); margin-top:2px;">${escapeHtml((post.text || '').slice(0, 110))}${(post.text || '').length > 110 ? '...' : ''}</div>
-          <div style="font-size:0.71rem; color:var(--muted); margin-top:3px;">${post.likes || 0} likes · ${(post.comments || []).length} comments</div>
-        </div>
-      `).join('') : `<div style="font-size:0.8rem; color:var(--muted);">No posts yet. Share an update or project in Home Feed to grow impressions.</div>`}
-      <button type="button" class="btn btn-outline" onclick="closeAnalyticsModal(); navigateTo('feed')">Go to Home Feed →</button>
-    `;
-  } else {
-    bodyEl.innerHTML = `
-      <div class="contact-row">
-        <span class="contact-lbl">Search Appearances</span>
-        <strong style="font-size:1.2rem; color:var(--primary);">${escapeHtml(dash.searchAppearances ?? 0)} appearance(s)</strong>
-        <span style="font-size:0.74rem; color:var(--muted);">Recorded automatically when recruiters, staff, or students search for your name, branch, or skills.</span>
-      </div>
-      <div class="contact-row">
-        <span class="contact-lbl">Searchable Headline &amp; Skills</span>
-        <div style="font-size:0.78rem;">${escapeHtml(p.headline || '')}</div>
-        <div style="display:flex; flex-wrap:wrap; gap:0.3rem; margin-top:0.35rem;">
-          ${(p.skills || []).slice(0, 8).map((s) => `<span class="badge green">${escapeHtml(s)}</span>`).join('') || '<span style="color:var(--muted); font-size:0.74rem;">Add skills to appear in more searches.</span>'}
-        </div>
-      </div>
-      ${isAdminUser && profileEditable ? `<button type="button" class="btn btn-primary" onclick="closeAnalyticsModal(); openProfileSectionModal('dashboard')">Admin: Adjust Analytics</button>` : ''}
-    `;
-  }
-}
-
 async function likePost(id) {
   if (!requireSignedIn()) return;
   const idx = allPosts.findIndex((x) => x.id === id);
@@ -3041,17 +2983,27 @@ async function addComment(id, inputPrefix = 'cinput-') {
   const inp = document.getElementById(`${inputPrefix}${id}`) || document.getElementById(`cinput-${id}`) || document.getElementById(`act-cinput-${id}`);
   const text = inp ? inp.value.trim() : '';
   if (!text) return;
-  const res = await apiFetch(`/api/posts/${encodeURIComponent(id)}/comment`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text })
-  });
-  if (res.ok) {
+  if (inp.disabled) return;
+  inp.disabled = true;
+  const container = inp.parentElement;
+  if (container.nextElementSibling?.matches('.retry-panel')) container.nextElementSibling.remove();
+  try {
+    const res = await apiFetch(`/api/posts/${encodeURIComponent(id)}/comment`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+    if (!res.ok) throw new Error();
     const updated = await res.json();
     const idx = allPosts.findIndex((x) => x.id === id);
     if (idx >= 0) allPosts[idx] = updated;
     openCommentPostIds.add(id);
     collapsedCommentPostIds.delete(id);
+  } catch {
+    inp.disabled = false;
+    container.insertAdjacentHTML('afterend', retryPanel('Could not post your comment.', ''));
+    container.nextElementSibling.querySelector('button').onclick = () => addComment(id, inputPrefix);
+    return;
   }
   renderCurrentPage();
   if (currentUser) loadProfileData(profileView || 'default', viewedUserId);
@@ -3745,12 +3697,14 @@ function setModalUserFilter(filter, btn) {
 }
 
 async function loadUsersDirectory() {
+  const list = document.getElementById('usersDirectoryList');
+  list.innerHTML = skeleton('rows');
   try {
     const res = await apiFetch('/api/users');
-    if (!res.ok) return;
+    if (!res.ok) throw new Error();
     cachedModalUsers = await res.json();
     renderUsersDirectoryItems();
-  } catch {}
+  } catch { list.innerHTML = retryPanel('Unable to load accounts.', 'loadUsersDirectory()'); }
 }
 
 function onUserRoleChange() {
@@ -3817,6 +3771,7 @@ async function submitNewUser(e) {
 
 async function loadAdminData() {
   if (!currentUser || currentUser.role !== 'admin') return;
+  if (currentPage === 'admin') document.getElementById('pageRoot').innerHTML = skeleton('admin');
   try {
     const [uRes, iRes, aRes, dRes, pRes, delRes, agRes] = await Promise.all([
       apiFetch('/api/users'),
@@ -3827,6 +3782,7 @@ async function loadAdminData() {
       apiFetch('/api/posts/deleted'),
       fetch('/api/agents')
     ]);
+    if ([uRes, iRes, aRes, dRes, pRes, delRes, agRes].some(res => !res.ok)) throw new Error();
     if (uRes.ok) adminUsers = await uRes.json();
     if (iRes.ok) adminInquiries = await iRes.json();
     if (aRes.ok) {
@@ -3836,10 +3792,12 @@ async function loadAdminData() {
     if (dRes.ok) allDrives = await dRes.json();
     if (pRes.ok) allPosts = await pRes.json();
     if (delRes.ok) deletedPosts = await delRes.json();
-    if (agRes.ok) allAgents = await agRes.json();
+    if (agRes.ok) allAgents = displayAgents(await agRes.json());
     buildNotifications();
     renderCurrentPage();
-  } catch {}
+  } catch {
+    if (currentPage === 'admin') document.getElementById('pageRoot').innerHTML = retryPanel('Unable to load admin data.', 'loadAdminData()');
+  }
 }
 
 async function updateApplicationStatus(appId, status) {
@@ -4149,84 +4107,163 @@ async function submitInquiry(e) {
   if (res.ok) e.target.reset();
 }
 
-async function boot() {
+const sectionLabels = {
+  session: 'your profile', drives: 'jobs', posts: 'posts', agents: 'AI agents',
+  network: 'people', applications: 'applications'
+};
+const sectionState = {};
+let serverReached = false;
+let sessionTimer;
+
+function sectionStatus(key) {
+  if (!sectionState[key]) return '';
+  const content = sectionState[key] === 'loading' ? skeleton(key === 'applications' ? 'chat' : 'rows')
+    : retryPanel(`Unable to load ${sectionLabels[key]}.`, `loadSection('${key}')`);
+  return `<div class="section-status" data-section="${key}">${content}</div>`;
+}
+
+function setHomeUser(user, profile) {
+  currentUser = user;
+  studentProfile = user ? {
+    ...guestProfile,
+    name: user.name, email: user.email, role: user.role,
+    phone: user.phone || '', resumeUrl: user.resumeUrl || '', resumeName: user.resumeName || '',
+    designation: user.designation || '', headline: user.headline,
+    branch: user.branch, cgpa: user.cgpa, avatarUrl: user.avatarUrl || '',
+    bannerUrl: user.bannerUrl || './images/institute.jpg',
+    linkedinUrl: user.linkedinUrl || guestProfile.linkedinUrl,
+    followersCount: profile.followersCount,
+    connectionsCount: profile.connectionsCount
+  } : { ...guestProfile };
+  setNotificationAccount(user);
+  document.getElementById('signInTopBtn').style.display = user ? 'none' : '';
+  document.getElementById('signOutTopBtn').style.display = user ? 'inline-flex' : 'none';
+  for (const id of ['postJobTopBtn', 'addUserTopBtn', 'navAdminTab']) {
+    document.getElementById(id).style.display = user?.role === 'admin' ? 'inline-flex' : 'none';
+  }
+  clearInterval(sessionTimer);
+  window.removeEventListener('focus', verifyActiveSession);
+  if (user) {
+    lastSessionCheck = Date.now();
+    window.addEventListener('focus', verifyActiveSession);
+    sessionTimer = setInterval(verifyActiveSession, 15000);
+  } else {
+    sessionStorage.removeItem('acet_token');
+    allApplications = [];
+    appliedDriveIds.clear();
+    deletedPosts = [];
+    adminUsers = [];
+    adminInquiries = [];
+    connectedIds.clear();
+    followingIds.clear();
+    incomingRequestIds.clear();
+    sentRequestIds.clear();
+    incomingRequests = [];
+    sentRequests = [];
+    updateNetworkInvBadge();
+    if (profileEditable) {
+      ++profileLoadSeq;
+      profileData = null;
+      profileEditable = false;
+    }
+  }
+}
+
+async function homeData(path) {
+  const res = await fetch(`/api/${path}`, { headers: authHeaders() });
+  // Even an HTTP error proves that the server is reachable.
+  serverReached = true;
+  if (res.status === 401) {
+    setHomeUser(null);
+    return null;
+  }
+  if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
+  const data = await res.json();
+  if (!data) throw new Error(`Empty response from ${path}`);
+  return data;
+}
+
+async function loadHomeSession() {
+  // The public profile distinguishes a guest from a session in an HttpOnly cookie.
+  const info = await homeData('profile');
+  if (!info) return;
+  if (!info.profile) throw new Error('Missing profile');
+  if (!info.editable) {
+    setHomeUser(null);
+    return;
+  }
+  const account = await homeData('auth/me');
+  if (!account) return;
+  if (!account.user?.id) throw new Error('Missing account');
+  setHomeUser(account.user, info.profile);
+  loadSection('applications');
+}
+
+async function loadSection(key) {
+  if (sectionState[key] === 'loading' || (key === 'applications' && !currentUser)) return;
+  const retry = sectionState[key] === 'failed';
+  sectionState[key] = 'loading';
+  if (retry) renderCurrentPage();
+  try {
+    if (key === 'session') {
+      await loadHomeSession();
+    } else {
+      const data = await homeData(key);
+      if (data) {
+        if (!Array.isArray(key === 'network' ? data.users : data)) throw new Error('Invalid response');
+        if (key === 'posts') allPosts = data;
+        if (key === 'drives') allDrives = data;
+        if (key === 'agents') allAgents = displayAgents(data);
+        if (key === 'network') syncNetworkStateFromPayload(data);
+        if (key === 'applications' && currentUser) {
+          allApplications = data;
+          appliedDriveIds = new Set(data.map(a => a.driveId));
+        }
+      }
+    }
+    delete sectionState[key];
+  } catch (error) {
+    console.warn(`Could not load ${key}:`, error.message);
+    sectionState[key] = 'failed';
+  }
+
+  if (initialLoad === 'loading') {
+    if (!serverReached && Object.values(sectionState).includes('loading')) return;
+    if (sectionState.session === 'loading' && loadingRoute() !== 'feed') return;
+    initialLoad = serverReached ? 'ready' : 'failed';
+    if (initialLoad === 'ready') handleRouteHash(location.hash || '#/feed');
+    else renderCurrentPage();
+  } else {
+    // A slower section finishing must not discard an in-progress comment or chat.
+    const drafts = [...document.querySelectorAll('#pageRoot input[id]')]
+      .filter(input => input.id === 'chatInput' || input.id.startsWith('cinput-') || input.id.startsWith('act-cinput-'))
+      .map(input => ({ id: input.id, value: input.value, focused: input === document.activeElement }));
+    renderCurrentPage();
+    for (const draft of drafts) {
+      const input = document.getElementById(draft.id);
+      if (input) {
+        input.value = draft.value;
+        if (draft.focused) input.focus({ preventScroll: true });
+      }
+    }
+  }
+  buildNotifications();
+  renderNotifsList();
+  if (document.getElementById('searchDropdown').classList.contains('open')) renderSearchDropdown();
+}
+
+function boot() {
+  renderCurrentPage();
   mountTopIcons();
   setupUploadDropzones();
   try { localStorage.removeItem('acet_connected'); } catch {}
-  try {
-    const meRes = await fetch('/api/auth/me', { headers: authHeaders() });
-    if (meRes.ok) {
-      const meData = await meRes.json();
-      currentUser = meData.user;
-      studentProfile = {
-        ...studentProfile,
-        name: currentUser.name,
-        email: currentUser.email,
-        phone: currentUser.phone || '',
-        resumeUrl: currentUser.resumeUrl || '',
-        resumeName: currentUser.resumeName || '',
-        role: currentUser.role,
-        designation: currentUser.designation || '',
-        headline: currentUser.headline,
-        branch: currentUser.branch,
-        cgpa: currentUser.cgpa,
-        avatarUrl: currentUser.avatarUrl || '',
-        bannerUrl: currentUser.bannerUrl || './images/institute.jpg',
-        linkedinUrl: currentUser.linkedinUrl || studentProfile.linkedinUrl || ''
-      };
-      const signInBtn = document.getElementById('signInTopBtn');
-      if (signInBtn) signInBtn.style.display = 'none';
-      const signOutBtn = document.getElementById('signOutTopBtn');
-      if (signOutBtn) signOutBtn.style.display = 'inline-flex';
-      if (currentUser.role === 'admin') {
-        document.getElementById('postJobTopBtn').style.display = 'inline-flex';
-        document.getElementById('addUserTopBtn').style.display = 'inline-flex';
-        const navAdmin = document.getElementById('navAdminTab');
-        if (navAdmin) navAdmin.style.display = 'flex';
-      }
-    }
-  } catch {}
-
-  const [dr, pr, ar, nr] = await Promise.all([
-    fetch('/api/drives'),
-    fetch('/api/posts'),
-    fetch('/api/agents'),
-    fetch('/api/network', { headers: authHeaders() })
-  ]);
-  allDrives = dr.ok ? await dr.json() : [];
-  allPosts = pr.ok ? await pr.json() : [];
-  allAgents = ar.ok ? await ar.json() : [];
-  if (nr.ok) {
-    const netData = await nr.json();
-    syncNetworkStateFromPayload(netData);
-  }
-
-  if (currentUser) {
-    try {
-      const ap = await fetch('/api/applications', { headers: authHeaders() });
-      allApplications = ap.ok ? await ap.json() : [];
-      allApplications.forEach((a) => appliedDriveIds.add(a.driveId));
-    } catch {}
-    await fetchDeletedPosts();
-    if (currentUser.role === 'admin') {
-      await loadAdminData();
-    }
-  }
-
-  buildNotifications();
-  if (currentUser) {
-    window.addEventListener('focus', verifyActiveSession);
-    setInterval(verifyActiveSession, 15000);
-  }
-  const rawHash = location.hash || '#/feed';
-  if (!['#/profile', '#/mentor'].includes(rawHash) && !rawHash.startsWith('#/user/')) {
-    loadProfileData(currentUser ? 'default' : 'mentor');
-  }
-  handleRouteHash(rawHash);
+  for (const key of ['session', 'drives', 'posts', 'agents', 'network']) loadSection(key);
 }
 
 async function loadProfileData(view = 'default', userId = '') {
   const reqSeq = ++profileLoadSeq;
+  profileFailed = false;
+  if (!profileData && currentPage === 'profile') renderCurrentPage();
   profileView = view;
   viewedUserId = (view === 'user' || view === 'user-mentor') ? userId : '';
   try {
@@ -4238,6 +4275,8 @@ async function loadProfileData(view = 'default', userId = '') {
     if (reqSeq !== profileLoadSeq) return;
     if (res.ok) {
       const data = await res.json();
+      if (reqSeq !== profileLoadSeq) return;
+      if (!data.profile) throw new Error();
       profileData = data.profile;
       if (data.mentorName) currentMentorName = data.mentorName;
       if (data.mentorLinkedinUrl !== undefined) currentMentorLinkedin = cleanLinkedinUrl(data.mentorLinkedinUrl);
@@ -4249,13 +4288,19 @@ async function loadProfileData(view = 'default', userId = '') {
       profileEditable = Boolean(data.editable);
       profileIsOther = Boolean(data.isOtherUser);
       if (currentUser && !profileIsOther) await fetchDeletedPosts();
+      if (reqSeq !== profileLoadSeq) return;
       if (currentPage === 'profile') renderCurrentPage();
+      return true;
     } else if (res.status === 404) {
       profileData = { _notFound: true };
       profileEditable = false;
       if (currentPage === 'profile') renderCurrentPage();
-    }
-  } catch {}
+    } else throw new Error();
+  } catch {
+    if (reqSeq !== profileLoadSeq) return;
+    profileFailed = true;
+    if (currentPage === 'profile' && !profileData) renderCurrentPage();
+  }
 }
 
 function viewUserProfile(userId) {
@@ -4693,14 +4738,17 @@ async function saveProfilePayload(patchObj) {
 }
 
 async function prefillMentorFromUser(uid) {
-  if (!uid) return;
   const msgEl = document.getElementById('profModalMsg');
+  const select = document.getElementById('pfFmUserId');
+  msgEl.innerHTML = uid ? skeleton('chat') : '';
+  if (!uid) return;
   try {
     const res = await fetch(`/api/profile?userId=${encodeURIComponent(uid)}`, { headers: authHeaders() });
-    if (!res.ok) return;
+    if (!res.ok) throw new Error();
     const data = await res.json();
+    if (!select.isConnected || select.value !== uid) return;
     const u = data.profile;
-    if (!u) return;
+    if (!u) throw new Error();
     const setVal = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined) el.value = v || ''; };
     setVal('pfFmName', u.name);
     setVal('pfFmLinkedin', cleanLinkedinUrl(u.linkedinUrl) || (u.publicUrl ? `https://${u.publicUrl}` : ''));
@@ -4722,7 +4770,11 @@ async function prefillMentorFromUser(uid) {
       msgEl.style.color = 'var(--green)';
       msgEl.textContent = `Imported ${u.name}'s profile details — click Save to create & sync Mentor.`;
     }
-  } catch {}
+  } catch {
+    if (select.isConnected && select.value === uid) {
+      msgEl.innerHTML = retryPanel('Unable to load mentor details.', "prefillMentorFromUser(document.getElementById('pfFmUserId').value)");
+    }
+  }
 }
 
 async function submitProfileSection(e) {
@@ -4932,4 +4984,4 @@ async function removeProfileItem(field, idx) {
   await saveProfilePayload({ [field]: list });
 }
 
-boot().catch(() => {});
+boot();
