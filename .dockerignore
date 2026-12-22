@@ -1,0 +1,5 @@
+node_modules
+.env
+.git
+terraform
+k8s

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In | ACET Connect — Akshaya College of Engineering &amp; Technology</title>
+  <link rel="icon" type="image/jpeg" href="./acet-logo.jpg" />
+  <link rel="stylesheet" href="./styles.css" />
+  <style>
+    .login-wrap {
+      min-height: calc(100vh - 64px);
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem;
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 2.25rem;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .login-wrap { grid-template-columns: 1fr; padding-top: 1.25rem; }
+    }
+    .auth-card {
+      background: var(--surface);
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      padding: 1.75rem;
+      border: 1px solid var(--border);
+    }
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.15rem;
+    }
+    .auth-tab {
+      padding: 0.65rem;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .auth-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+    .pw-wrap { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      border: none; background: transparent; color: var(--primary);
+      font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+    .auth-footer-note {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .hero-photo-frame {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      background: var(--surface);
+      margin-top: 1rem;
+    }
+    .hero-photo-frame img {
+      width: 100%; height: 225px; object-fit: cover; display: block;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="https://www.acetcbe.edu.in/" target="_blank" rel="noopener" class="logo-pill" title="ACET Coimbatore">
+        <img src="./acet-logo.jpg" alt="Akshaya College of Engineering & Technology" />
+      </a>
+      <div style="display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+        <a href="/#/feed" class="btn btn-outline" style="text-decoration:none; font-size:0.76rem; padding:0.32rem 0.78rem;">← Browse ACET Website</a>
+        <span class="badge">TNEA Code: 2763</span>
+        <span class="badge green">An Autonomous Institution</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="login-wrap">
+    <section>
+      <div class="badge green" style="margin-bottom:0.65rem;">NAAC &amp; NBA Accredited · Anna University</div>
+      <h1 style="margin:0 0 0.6rem; font-size:clamp(1.65rem, 3vw, 2.45rem); line-height:1.15; color:var(--primary);">
+        Welcome to your ACET Campus &amp; Career Community
+      </h1>
+      <p style="margin:0 0 1rem; font-size:0.95rem; color:var(--muted);">
+        Sign in to access live campus placement drives, alumni networking, messaging &amp; custom Gen AI placement agents at <strong>Akshaya College of Engineering &amp; Technology</strong>, Coimbatore.
+      </p>
+      <div style="display:flex; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+        <span class="badge">800+ Recruiting Partners</span>
+        <span class="badge green">5,000+ Placement Offers</span>
+        <span class="badge gold">₹18 LPA Highest (2025–26)</span>
+      </div>
+      <div class="hero-photo-frame">
+        <img src="./images/institute.jpg" alt="Akshaya College of Engineering and Technology Campus" />
+        <div style="padding:0.75rem 1rem; font-size:0.8rem; color:var(--muted);">
+          <strong style="color:var(--text);">Kinathukadavu, Coimbatore – 642 109</strong> · 9 UG &amp; 2 Ph.D. Programmes · info@acetcbe.edu.in
+        </div>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tabLogin">Sign In</button>
+      </div>
+
+      <!-- Sign In Form -->
+      <form id="loginForm" onsubmit="handleLogin(event)" style="display:grid; gap:0.75rem;">
+        <div>
+          <label style="font-size:0.78rem; font-weight:600; display:block; margin-bottom:4px;">ACET Email</label>
+          <input id="loginEmail" class="inp" type="email" required placeholder="name@acetcbe.edu.in" />
+        </div>
+        <div>
+          <label style="font-size:0.78rem; font-weight:600; display:block; margin-bottom:4px;">Password</label>
+          <div class="pw-wrap">
+            <input id="loginPassword" class="inp" type="password" required placeholder="Enter password" style="padding-right:52px;" />
+            <button type="button" class="pw-toggle" onclick="togglePw('loginPassword', this)">Show</button>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:0.62rem;">Sign in</button>
+      </form>
+
+      <div id="authMsg" style="margin-top:0.75rem; font-size:0.82rem; font-weight:600; min-height:20px;"></div>
+
+      <div class="auth-footer-note">
+        Protected by PBKDF2-SHA256, HMAC-SHA256, and <strong>Single-Device Active Session</strong> enforcement.
+        Account creation and password resets are managed by the ACET Placement Admin.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function togglePw(id, btn) {
+      const el = document.getElementById(id);
+      const show = el.type === 'password';
+      el.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    function setMsg(text, isErr) {
+      const el = document.getElementById('authMsg');
+      el.style.color = isErr ? 'var(--red)' : 'var(--green)';
+      el.textContent = text;
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      setMsg('Signing in securely...', false);
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('loginEmail').value.trim(),
+            password: document.getElementById('loginPassword').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) return setMsg(data.error || 'Sign-in failed.', true);
+        sessionStorage.setItem('acet_token', data.token);
+        window.location.href = '/#/feed';
+      } catch {
+        setMsg('Unable to reach server.', true);
+      }
+    }
+
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('reason') === 'another_device') {
+      sessionStorage.removeItem('acet_token');
+      setMsg('Signed out: this account was logged in on another device.', true);
+    }
+    // If already authenticated, skip login page
+    const existingToken = sessionStorage.getItem('acet_token');
+    fetch('/api/auth/me', { headers: existingToken ? { Authorization: `Bearer ${existingToken}` } : {} }).then((r) => {
+      if (r.ok) window.location.href = '/#/feed';
+      else if (r.status === 401) sessionStorage.removeItem('acet_token');
+    }).catch(() => {});
+  </script>
+</body>
+</html>

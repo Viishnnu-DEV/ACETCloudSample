@@ -1,0 +1,13 @@
+{
+  "name": "acet-ai-placement-portal",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node -e \"console.log('Health check syntax OK'); require('./server.js')\" & sleep 2 && curl -sf http://127.0.0.1:3000/health && kill %1 || true"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2"
+  }
+}

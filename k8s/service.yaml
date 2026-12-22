@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: acet-ai-placement-svc
+  namespace: acet-placement
+spec:
+  type: LoadBalancer
+  selector:
+    app: acet-ai-placement
+  ports:
+    - name: http
+      port: 80
+      targetPort: 3000

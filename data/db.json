@@ -1,0 +1,1107 @@
+{
+  "drives": [
+    {
+      "id": "drv-101",
+      "company": "Zoho Corporation",
+      "role": "Software Developer",
+      "package": "8.4 LPA",
+      "minCgpa": 7.0,
+      "branches": [
+        "CSE",
+        "CSE-CYBER",
+        "AI&DS",
+        "CSBS",
+        "ECE"
+      ],
+      "date": "2027-01-18",
+      "location": "Chennai",
+      "status": "Open",
+      "rounds": "Aptitude -> Programming -> Technical -> HR",
+      "logoUrl": "/uploads/drive_logo-1797623179391-a3cc763d.png"
+    },
+    {
+      "id": "drv-102",
+      "company": "TCS Ninja & Digital",
+      "role": "Systems Engineer",
+      "package": "3.6 - 7.0 LPA",
+      "minCgpa": 6.0,
+      "branches": [
+        "CSE",
+        "CSE-CYBER",
+        "AI&DS",
+        "CSBS",
+        "ECE",
+        "EEE",
+        "MECH",
+        "MCT",
+        "CIVIL"
+      ],
+      "date": "2027-01-25",
+      "location": "Coimbatore / Pan India",
+      "status": "Open",
+      "rounds": "NQT Exam -> Technical Interview -> HR",
+      "logoUrl": "/uploads/drive_logo-1797623215988-2416b603.png"
+    }
+  ],
+  "applications": [
+    {
+      "id": "app-1797658588532",
+      "driveId": "drv-101",
+      "company": "Zoho Corporation",
+      "role": "Software Developer",
+      "package": "8.4 LPA",
+      "userId": "usr-1797622390858",
+      "name": "demo1",
+      "email": "demo@agmil.com",
+      "phone": "43356654",
+      "branch": "CSE",
+      "cgpa": 8.0,
+      "linkedinUrl": "https://www.linkedin.com/school/akshaya-college-of-engineering-and-technology/",
+      "resumeUrl": "",
+      "resumeName": "",
+      "status": "Submitted",
+      "submittedAt": "2026-12-19T05:36:28Z"
+    }
+  ],
+  "posts": [
+    {
+      "id": "post-1797623842045",
+      "ownerId": "usr-admin-1",
+      "author": "Placement Officer (ACET)",
+      "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+      "category": "Campus Life",
+      "time": "Just now",
+      "text": "Proud to showcase **Akshaya College of Engineering and Technology**, a place dedicated to academic excellence, innovation, and holistic student development. With a beautiful campus, modern infrastructure, and a vibrant learning environment, the institution empowers students with the knowledge, skills, and confidence to shape a successful future. A place where learning meets innovation and dreams turn into achievements! \ud83c\udf93\n\n#AkshayaCollege #EngineeringEducation #CampusLife #Innovation #Education #StudentDevelopment",
+      "image": "/uploads/image-1797623842032-ca0c059e.jpg",
+      "likes": 1,
+      "impressions": 0,
+      "comments": [],
+      "celebration": {
+        "label": "Campus Achievement"
+      },
+      "likedBy": [
+        "usr-1797622342300"
+      ]
+    },
+    {
+      "id": "post-1797622878962",
+      "ownerId": "usr-admin-1",
+      "author": "Placement Officer (ACET)",
+      "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+      "category": "Achievements",
+      "time": "Just now",
+      "text": "Reposted from Dr. Placement & Career Hub: Intensive group discussion, system design, and technical interview readiness sessions underway for pre-final and final-year engineers ahead of Zoho, TCS, and Freshworks drives",
+      "image": "/uploads/image-1797622878957-65d293c6.jpg",
+      "likes": 1,
+      "impressions": 0,
+      "comments": [],
+      "celebration": {
+        "label": "Campus Achievement"
+      },
+      "likedBy": [
+        "usr-1797622342300"
+      ]
+    }
+  ],
+  "deletedPosts": [
+    {
+      "id": "post-1797623780274",
+      "ownerId": "usr-admin-1",
+      "author": "Placement Officer (ACET)",
+      "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+      "category": "Campus Life",
+      "time": "Just now",
+      "text": "Proud to showcase **Akshaya College of Engineering and Technology**, a place dedicated to academic excellence, innovation, and holistic student development. With a beautiful campus, modern infrastructure, and a vibrant learning environment, the institution empowers students with the knowledge, skills, and confidence to shape a successful future. A place where learning meets innovation and dreams turn into achievements! \ud83c\udf93\n\n#AkshayaCollege #EngineeringEducation #CampusLife #Innovation #Education #StudentDevelopment\n\n#ACET #CampusPlacements",
+      "image": "/uploads/image-1797623780242-4860023d.jpg",
+      "likes": 0,
+      "impressions": 0,
+      "comments": [],
+      "celebration": {
+        "label": "Campus Achievement"
+      },
+      "deletedAt": "2026-12-18T19:56:46Z",
+      "deletedBy": "Placement Officer (ACET)",
+      "deletedById": "usr-admin-1"
+    },
+    {
+      "id": "post-1797615137520",
+      "ownerId": "usr-1797622342300",
+      "author": "arun",
+      "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+      "category": "Updates",
+      "time": "Just now",
+      "text": "Reposted from Dr. Placement & Career Hub: Intensive group discussion, system design, and technical interview readiness sessions underway for pre-final and final-year engineers ahead of Zoho, TCS, and Freshworks drives.",
+      "image": "./images/placement-banner.jpg",
+      "likes": 2,
+      "impressions": 0,
+      "comments": [
+        {
+          "userId": "usr-admin-1",
+          "user": "Placement Officer (ACET)",
+          "text": "good job",
+          "createdAt": "2026-12-18T18:04:23Z"
+        }
+      ],
+      "video": null,
+      "document": null,
+      "celebration": null,
+      "poll": null,
+      "project": null,
+      "likedBy": [
+        "usr-admin-1",
+        "usr-1797571194774"
+      ],
+      "deletedAt": "2026-12-18T19:50:08Z",
+      "deletedBy": "arun",
+      "deletedById": "usr-1797622342300"
+    }
+  ],
+  "agents": [
+    {
+      "id": "agt-placement",
+      "name": "ACET Gen AI Placement Agent",
+      "role": "Campus Drives & Career Strategist",
+      "badge": "Official",
+      "focus": "Live Drives, CGPA Eligibility, Company Prep",
+      "systemPrompt": "You are the official ACET Coimbatore (TNEA 2763) Placement & Career AI Agent. Use live drives data, NAAC/NBA department details, and guide students with actionable preparation roadmaps."
+    },
+    {
+      "id": "agt-cloud",
+      "name": "Cloud, DevOps & Systems Coach",
+      "role": "AWS, Docker, Kubernetes & Architecture",
+      "badge": "Built-in",
+      "focus": "Cloud Deployment, Linux, CI/CD, GitHub",
+      "systemPrompt": "You are a Cloud and DevOps Engineering Coach for ACET students. Guide them on Linux CLI, Docker containers, Kubernetes, Terraform, CI/CD pipelines, and production project explanations."
+    },
+    {
+      "id": "agt-interviewer",
+      "name": "Technical Mock Interviewer",
+      "role": "DSA, DBMS, OS & Cloud Coach",
+      "badge": "Built-in",
+      "focus": "Zoho, TCS, Freshworks, Nvidia Rounds",
+      "systemPrompt": "You are a Senior Technical Interviewer conducting mock interviews for ACET students. Ask targeted DSA, SQL, OOP, OS, and system design questions and give feedback."
+    },
+    {
+      "id": "agt-admissions",
+      "name": "ACET TNEA 2763 Advisor",
+      "role": "Programmes, Autonomous & Campus Guide",
+      "badge": "Official",
+      "focus": "9 UG, 2 Ph.D., Scholarships, Campus Life",
+      "systemPrompt": "You are the ACET Coimbatore Admissions & Campus Advisor. Answer queries on TNEA 2763, Autonomous status, NBA accredited departments (CSE, ECE, Civil, Mechatronics), hostels, and transport."
+    }
+  ],
+  "users": [
+    {
+      "id": "usr-admin-1",
+      "name": "Placement Officer (ACET)",
+      "email": "placement@acetcbe.edu.in",
+      "role": "admin",
+      "branch": "CSE",
+      "cgpa": 9.5,
+      "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+      "passwordHash": "pbkdf2_sha256$d7db9d9ba6149d32f48562d6e5790cfb$a1a55f39165ef649f472f6cd436456903dd81a20e7beac717611db233b7cf45b",
+      "activeSessionId": "eadae87c60fdf38fc233241d37cf2416",
+      "lastLoginAt": "2026-12-19T05:32:28Z",
+      "lastDevice": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "profile": {
+        "id": "usr-admin-1",
+        "name": "Placement Officer (ACET)",
+        "pronouns": "",
+        "email": "placement@acetcbe.edu.in",
+        "contactEmail": "placement@acetcbe.edu.in",
+        "phone": "",
+        "resumeUrl": "",
+        "resumeName": "",
+        "avatarUrl": "/uploads/image-1797593238040-6219a83a.jpg",
+        "bannerUrl": "./images/institute.jpg",
+        "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+        "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
+        "institution": "Akshaya College of Engineering & Technology (Autonomous)",
+        "connections": 6,
+        "connectionsCount": 6,
+        "followers": 0,
+        "followersCount": 0,
+        "connectionsPreview": [
+          {
+            "id": "usr-student-1",
+            "name": "Aarav Krishnan (Demo User)",
+            "role": "student",
+            "branch": "CSE",
+            "designation": "",
+            "headline": "B.E. CSE (Pre-Final Year) \u00b7 Akshaya College of Engineering & Technology",
+            "avatarUrl": ""
+          },
+          {
+            "id": "usr-1797594269532",
+            "name": "demo",
+            "role": "student",
+            "branch": "CSE",
+            "designation": "",
+            "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+            "avatarUrl": ""
+          },
+          {
+            "id": "usr-1797571194774",
+            "name": "arun",
+            "role": "student",
+            "branch": "CSE",
+            "designation": "",
+            "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+            "avatarUrl": ""
+          },
+          {
+            "id": "usr-1797598782569",
+            "name": "arun.R",
+            "role": "staff",
+            "branch": "CSE",
+            "designation": "csc",
+            "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "avatarUrl": ""
+          },
+          {
+            "id": "usr-1797599187302",
+            "name": "demo3123",
+            "role": "staff",
+            "branch": "CSE",
+            "designation": "DSA",
+            "headline": "DSA \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "avatarUrl": ""
+          },
+          {
+            "id": "usr-1797602801064",
+            "name": "demo31234",
+            "role": "staff",
+            "branch": "CSE",
+            "designation": "ece",
+            "headline": "ece \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "avatarUrl": ""
+          }
+        ],
+        "followersPreview": [],
+        "followingCount": 0,
+        "followingPreview": [],
+        "publicUrl": "acet.edu.in/in/usr-admin-1",
+        "linkedinUrl": "https://in.linkedin.com/in/m-nisha-10053b18b",
+        "language": "English",
+        "featuredMentor": {
+          "title": "Featured Mentor & Community",
+          "mentorName": "arun.R",
+          "description": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
+          "linkedinUrl": "https://acet.edu.in/in/usr-1797598782569"
+        },
+        "dashboard": {
+          "profileViews": 4,
+          "postImpressions": 0,
+          "searchAppearances": 0,
+          "recentViewers": [
+            {
+              "id": "usr-1797622342300",
+              "name": "arun",
+              "role": "staff",
+              "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "avatarUrl": "/uploads/image-1797624134603-4918cef6.jpg",
+              "viewedAt": "2026-12-19T05:43:06Z"
+            },
+            {
+              "id": "usr-1797651252059",
+              "name": "Temp Verifier",
+              "role": "student",
+              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "avatarUrl": "",
+              "viewedAt": "2026-12-19T03:34:13Z"
+            },
+            {
+              "id": "usr-student-1",
+              "name": "Aarav Krishnan (Demo User)",
+              "role": "student",
+              "headline": "B.E. CSE (Pre-Final Year) \u00b7 Akshaya College of Engineering & Technology",
+              "avatarUrl": "",
+              "viewedAt": "2026-12-18T19:31:48Z"
+            },
+            {
+              "id": "usr-1797571194774",
+              "name": "arun",
+              "role": "student",
+              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "avatarUrl": "/uploads/image-1797615094656-26c5a9a2.png",
+              "viewedAt": "2026-12-18T18:00:30Z"
+            }
+          ],
+          "_lastViewerTs": {
+            "usr-1797571194774": 1797616830,
+            "usr-student-1": 1797622308,
+            "usr-1797651252059": 1797651253,
+            "usr-1797622342300": 1797658986
+          }
+        },
+        "about": "Placement & Industry Cell representative connecting ACET engineers with 800+ top recruiters.",
+        "services": [
+          "Campus Recruitment",
+          "Mock Interviews",
+          "Career Mentoring",
+          "Industry Training"
+        ],
+        "experience": [
+          {
+            "title": "Training & Placement Cell",
+            "company": "Akshaya College of Engineering & Technology",
+            "type": "Full-time",
+            "period": "2024 - Present",
+            "location": "Coimbatore, Tamil Nadu \u00b7 On-site",
+            "desc": "Coordinating campus recruitment drives (Zoho, TCS, Freshworks, Nvidia), pre-placement bootcamps, and career readiness programs.",
+            "skills": [
+              "Campus Hiring",
+              "Career Strategy",
+              "Technical Mentoring"
+            ]
+          }
+        ],
+        "education": [
+          {
+            "school": "Akshaya College of Engineering & Technology (An Autonomous Institution)",
+            "degree": "B.E. / B.Tech. CSE",
+            "period": "2023 \u2013 2027",
+            "grade": "CGPA: 9.5",
+            "activities": "ACET Coding & Cyber Club, Robotics & 3D Printing Lab, NSS"
+          }
+        ],
+        "certifications": [
+          {
+            "name": "Cloud & DevOps Foundations",
+            "issuer": "ACET Centre for Excellence & NPTEL",
+            "date": "2026",
+            "credentialUrl": ""
+          }
+        ],
+        "skills": [
+          "Python",
+          "Java",
+          "SQL",
+          "Docker",
+          "Git"
+        ],
+        "connectedApps": [
+          "GitHub",
+          "Docker Hub",
+          "Google Cloud",
+          "LinkedIn"
+        ],
+        "mentorProfile": {
+          "id": "mentor-usr-admin-1",
+          "name": "arun.R",
+          "pronouns": "",
+          "email": "",
+          "contactEmail": "arun211work@gmail.com",
+          "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+          "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
+          "institution": "Akshaya College of Engineering & Technology (Autonomous)",
+          "publicUrl": "acet.edu.in/in/usr-1797598782569",
+          "linkedinUrl": "https://acet.edu.in/in/usr-1797598782569",
+          "language": "English",
+          "avatarUrl": "",
+          "bannerUrl": "./images/institute.jpg",
+          "about": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
+          "services": [
+            "Academic Mentoring",
+            "Project & Research Guidance",
+            "Technical Training",
+            "Placement Readiness"
+          ],
+          "experience": [
+            {
+              "title": "csc",
+              "company": "Akshaya College of Engineering & Technology (Autonomous)",
+              "type": "Full-time",
+              "period": "Present",
+              "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
+              "desc": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
+              "skills": [
+                "Python",
+                "Java",
+                "SQL",
+                "Docker"
+              ]
+            }
+          ],
+          "education": [
+            {
+              "school": "Anna University / Akshaya College of Engineering & Technology",
+              "degree": "M.E. / Ph.D. (CSE)",
+              "period": "Faculty Credentials",
+              "grade": "",
+              "activities": ""
+            }
+          ],
+          "certifications": [],
+          "skills": [
+            "Python",
+            "Java",
+            "SQL",
+            "Docker",
+            "Git",
+            "Cloud Computing",
+            "Linux"
+          ],
+          "connectedApps": [
+            "LinkedIn",
+            "GitHub"
+          ],
+          "featuredMentor": {
+            "title": "Featured Mentor & Community",
+            "mentorName": "arun.R",
+            "description": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
+            "linkedinUrl": "https://acet.edu.in/in/usr-1797598782569"
+          },
+          "connections": 6,
+          "connectionsCount": 6,
+          "connectionsPreview": [
+            {
+              "id": "usr-student-1",
+              "name": "Aarav Krishnan (Demo User)",
+              "role": "student",
+              "branch": "CSE",
+              "designation": "",
+              "headline": "B.E. CSE (Pre-Final Year) \u00b7 Akshaya College of Engineering & Technology",
+              "avatarUrl": ""
+            },
+            {
+              "id": "usr-1797594269532",
+              "name": "demo",
+              "role": "student",
+              "branch": "CSE",
+              "designation": "",
+              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "avatarUrl": ""
+            },
+            {
+              "id": "usr-1797571194774",
+              "name": "arun",
+              "role": "student",
+              "branch": "CSE",
+              "designation": "",
+              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "avatarUrl": ""
+            },
+            {
+              "id": "usr-1797598782569",
+              "name": "arun.R",
+              "role": "staff",
+              "branch": "CSE",
+              "designation": "csc",
+              "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "avatarUrl": ""
+            },
+            {
+              "id": "usr-1797599187302",
+              "name": "demo3123",
+              "role": "staff",
+              "branch": "CSE",
+              "designation": "DSA",
+              "headline": "DSA \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "avatarUrl": ""
+            },
+            {
+              "id": "usr-1797602801064",
+              "name": "demo31234",
+              "role": "staff",
+              "branch": "CSE",
+              "designation": "ece",
+              "headline": "ece \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "avatarUrl": ""
+            }
+          ],
+          "followers": 0,
+          "followersCount": 0,
+          "followersPreview": [],
+          "followingCount": 0,
+          "followingPreview": [],
+          "dashboard": {
+            "profileViews": 2,
+            "postImpressions": 1262,
+            "searchAppearances": 0,
+            "postsCount": 2,
+            "totalLikes": 246,
+            "totalComments": 1,
+            "applicationsCount": 0,
+            "recentViewers": [
+              {
+                "id": "",
+                "name": "ACET Visitor / Recruiter",
+                "role": "visitor",
+                "headline": "External Profile Visit",
+                "avatarUrl": "",
+                "viewedAt": "2026-12-18T14:15:19Z"
+              },
+              {
+                "id": "",
+                "name": "ACET Visitor / Recruiter",
+                "role": "visitor",
+                "headline": "External Profile Visit",
+                "avatarUrl": "",
+                "viewedAt": "2026-12-18T14:03:01Z"
+              }
+            ]
+          },
+          "linkedUserId": "usr-admin-1"
+        }
+      },
+      "connections": [
+        "usr-1797661281434"
+      ],
+      "following": [],
+      "connectionRequests": []
+    },
+    {
+      "id": "usr-1797622342300",
+      "name": "arun",
+      "email": "arun21work@gmail.com",
+      "role": "staff",
+      "branch": "CSE",
+      "designation": "csc",
+      "employeeId": "",
+      "cgpa": 0.0,
+      "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+      "passwordHash": "pbkdf2_sha256$46832cf6aa33760bdddc8edf11b8a4f9$387ccad03a631813a01fbc856c52961e134bf3a35eb215b7c2e0aeadacc42a0d",
+      "activeSessionId": "4ac079ba62dee20fcec69f8b0b647bca",
+      "lastLoginAt": "2026-12-19T06:13:06Z",
+      "lastDevice": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "profile": {
+        "id": "usr-1797622342300",
+        "name": "arun",
+        "role": "staff",
+        "pronouns": "",
+        "email": "arun21work@gmail.com",
+        "contactEmail": "arun21work@gmail.com",
+        "phone": "",
+        "resumeUrl": "",
+        "resumeName": "",
+        "avatarUrl": "/uploads/image-1797624134603-4918cef6.jpg",
+        "bannerUrl": "./images/institute.jpg",
+        "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+        "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
+        "institution": "Akshaya College of Engineering & Technology (Autonomous)",
+        "connections": 0,
+        "connectionsCount": 0,
+        "followers": 0,
+        "followersCount": 0,
+        "connectionsPreview": [],
+        "followersPreview": [],
+        "followingCount": 1,
+        "followingPreview": [
+          {
+            "id": "usr-admin-1",
+            "name": "Placement Officer (ACET)",
+            "role": "admin",
+            "branch": "CSE",
+            "designation": "",
+            "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "avatarUrl": "/uploads/image-1797593238040-6219a83a.jpg"
+          }
+        ],
+        "publicUrl": "acet.edu.in/in/usr-1797622342300",
+        "linkedinUrl": "",
+        "language": "English",
+        "featuredMentor": {
+          "title": "Featured Mentor & Community",
+          "description": "Connect with ACET Faculty Mentors, Placement Officers, and placed alumni across top recruiters.",
+          "mentorName": "ACET Placement Mentor",
+          "linkedinUrl": "https://www.linkedin.com/school/akshaya-college-of-engineering-and-technology/"
+        },
+        "dashboard": {
+          "profileViews": 5,
+          "recentViewers": [
+            {
+              "id": "usr-1797661281434",
+              "name": "Yogesh",
+              "role": "student",
+              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "avatarUrl": "",
+              "viewedAt": "2026-12-19T06:24:18Z"
+            },
+            {
+              "id": "usr-1797622390858",
+              "name": "demo1",
+              "role": "student",
+              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "avatarUrl": "",
+              "viewedAt": "2026-12-18T19:48:23Z"
+            },
+            {
+              "id": "usr-admin-1",
+              "name": "Placement Officer (ACET)",
+              "role": "admin",
+              "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "avatarUrl": "/uploads/image-1797593238040-6219a83a.jpg",
+              "viewedAt": "2026-12-18T19:47:36Z"
+            },
+            {
+              "id": "usr-1797623134511",
+              "name": "Temp Verifier",
+              "role": "student",
+              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "avatarUrl": "",
+              "viewedAt": "2026-12-18T19:45:35Z"
+            }
+          ],
+          "_lastViewerTs": {
+            "usr-1797622390858": 1797623303,
+            "usr-1797623134511": 1797623135,
+            "usr-admin-1": 1797623256,
+            "usr-1797661281434": 1797661458
+          }
+        },
+        "about": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
+        "services": [
+          "Academic Mentoring",
+          "Project & Research Guidance",
+          "Technical Training",
+          "Placement Readiness"
+        ],
+        "experience": [
+          {
+            "title": "csc",
+            "company": "Akshaya College of Engineering & Technology (Autonomous)",
+            "type": "Full-time",
+            "period": "Present",
+            "location": "Coimbatore, Tamil Nadu \u00b7 On-site",
+            "desc": "Teaching core CSE courses, guiding student capstone projects, and supporting industry-aligned skill training.",
+            "skills": [
+              "Technical Mentoring",
+              "Curriculum & Labs",
+              "Research Guidance"
+            ]
+          }
+        ],
+        "education": [
+          {
+            "school": "Anna University / Akshaya College of Engineering & Technology",
+            "degree": "M.E. / Ph.D. (CSE)",
+            "period": "Faculty Credentials",
+            "grade": "csc",
+            "activities": "Department of CSE \u00b7 Teaching, Research & Student Mentorship"
+          }
+        ],
+        "certifications": [
+          {
+            "name": "Cloud & DevOps Foundations",
+            "issuer": "ACET Centre for Excellence & NPTEL",
+            "date": "2026",
+            "credentialUrl": ""
+          }
+        ],
+        "skills": [
+          "Python",
+          "Java",
+          "SQL",
+          "Docker",
+          "Git",
+          "Cloud Computing",
+          "Linux"
+        ],
+        "connectedApps": [
+          "GitHub",
+          "Docker Hub",
+          "Google Cloud",
+          "LinkedIn"
+        ]
+      },
+      "following": [
+        "usr-1797661281434"
+      ],
+      "connections": [
+        "usr-1797661281434"
+      ],
+      "connectionRequests": []
+    },
+    {
+      "id": "usr-1797622390858",
+      "name": "demo1",
+      "email": "demo@agmil.com",
+      "role": "student",
+      "branch": "CSE",
+      "designation": "",
+      "employeeId": "",
+      "cgpa": 8.0,
+      "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+      "passwordHash": "pbkdf2_sha256$51282e1fe059c118a3a2dcfbb4d9fd1b$a0b5394caf6fb6d5c4b950053a868f1ef7c168cc173dbca9fe2a5bd50c6ff628",
+      "activeSessionId": "",
+      "lastLoginAt": "2026-12-19T05:34:14Z",
+      "lastDevice": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "profile": {
+        "id": "usr-1797622390858",
+        "name": "demo1",
+        "role": "student",
+        "pronouns": "",
+        "email": "demo@agmil.com",
+        "contactEmail": "demo@agmil.com",
+        "phone": "43356654",
+        "resumeUrl": "",
+        "resumeName": "",
+        "avatarUrl": "/uploads/image-1797657610260-6c8d3839.jpg",
+        "bannerUrl": "./images/institute.jpg",
+        "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+        "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
+        "institution": "Akshaya College of Engineering & Technology (Autonomous)",
+        "connections": 0,
+        "connectionsCount": 0,
+        "followers": 0,
+        "followersCount": 0,
+        "connectionsPreview": [],
+        "followersPreview": [],
+        "followingCount": 0,
+        "followingPreview": [],
+        "publicUrl": "acet.edu.in/in/usr-1797622390858",
+        "linkedinUrl": "",
+        "language": "English",
+        "featuredMentor": {
+          "title": "Featured Mentor & Community",
+          "mentorName": "arun",
+          "description": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
+          "linkedinUrl": "https://acet.edu.in/in/usr-1797622342300"
+        },
+        "dashboard": {},
+        "about": "Engineering undergraduate in CSE at Akshaya College of Engineering & Technology (TNEA 2763), focused on cloud architecture, software development, and placement readiness.",
+        "services": [
+          "Web Application Development",
+          "Cloud & DevOps Basics",
+          "Python Scripting"
+        ],
+        "experience": [
+          {
+            "title": "CSE Summer Intern",
+            "company": "ACET Innovation & Cloud Lab",
+            "type": "Internship",
+            "period": "May 2026 - Jul 2026",
+            "location": "Coimbatore, Tamil Nadu \u00b7 On-site",
+            "desc": "Completed hands-on internship building full-stack web services, containerized deployments with Docker, and automated CI workflows.",
+            "skills": [
+              "Git",
+              "Docker",
+              "REST APIs",
+              "SQL"
+            ]
+          }
+        ],
+        "education": [
+          {
+            "school": "Akshaya College of Engineering & Technology (An Autonomous Institution)",
+            "degree": "B.E. / B.Tech. CSE",
+            "period": "2023 \u2013 2027",
+            "grade": "CGPA: 8.0",
+            "activities": "ACET Coding & Cyber Club, Robotics & 3D Printing Lab, NSS"
+          }
+        ],
+        "certifications": [
+          {
+            "name": "Cloud & DevOps Foundations",
+            "issuer": "ACET Centre for Excellence & NPTEL",
+            "date": "2026",
+            "credentialUrl": ""
+          }
+        ],
+        "skills": [
+          "Python",
+          "Java",
+          "SQL",
+          "Docker",
+          "Git",
+          "Cloud Computing",
+          "Linux"
+        ],
+        "connectedApps": [
+          "GitHub",
+          "Docker Hub",
+          "Google Cloud",
+          "LinkedIn"
+        ]
+      },
+      "connections": [],
+      "connectionRequests": [
+        "usr-1797622342300",
+        "usr-1797661281434"
+      ],
+      "following": [
+        "usr-admin-1"
+      ]
+    },
+    {
+      "id": "usr-1797661281434",
+      "name": "Yogesh",
+      "email": "yogesh@gmail.com",
+      "role": "student",
+      "branch": "CSE",
+      "designation": "",
+      "employeeId": "",
+      "cgpa": 8.0,
+      "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+      "passwordHash": "pbkdf2_sha256$1eae5da0fa8b440d513c8833c5025bb6$ba49b815cbd929484688b1437014e26be093cdc5a7c3d99dd7485b0b35d8830c",
+      "activeSessionId": "b3905bdd20ce4c8a4a2591e5105655d6",
+      "lastLoginAt": "2026-12-19T06:22:15Z",
+      "lastDevice": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "profile": {
+        "id": "usr-1797661281434",
+        "name": "Yogesh",
+        "role": "student",
+        "pronouns": "",
+        "email": "yogesh@gmail.com",
+        "contactEmail": "yogesh@gmail.com",
+        "phone": "",
+        "resumeUrl": "",
+        "resumeName": "",
+        "avatarUrl": "",
+        "bannerUrl": "./images/institute.jpg",
+        "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+        "location": "madurai",
+        "institution": "Akshaya College of Engineering & Technology (Autonomous)",
+        "connections": 0,
+        "connectionsCount": 0,
+        "followers": 2,
+        "followersCount": 2,
+        "connectionsPreview": [],
+        "followersPreview": [
+          {
+            "id": "usr-admin-1",
+            "name": "Placement Officer (ACET)",
+            "role": "admin",
+            "branch": "CSE",
+            "designation": "",
+            "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "avatarUrl": "/uploads/image-1797593238040-6219a83a.jpg"
+          },
+          {
+            "id": "usr-1797622342300",
+            "name": "arun",
+            "role": "staff",
+            "branch": "CSE",
+            "designation": "csc",
+            "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "avatarUrl": "/uploads/image-1797624134603-4918cef6.jpg"
+          }
+        ],
+        "followingCount": 0,
+        "followingPreview": [],
+        "publicUrl": "acet.edu.in/in/usr-1797661281434",
+        "linkedinUrl": "",
+        "language": "English",
+        "featuredMentor": {
+          "title": "Featured Mentor & Community",
+          "mentorName": "arun",
+          "description": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
+          "linkedinUrl": "https://acet.edu.in/in/usr-1797622342300"
+        },
+        "dashboard": {
+          "profileViews": 3,
+          "recentViewers": [
+            {
+              "id": "usr-admin-1",
+              "name": "Placement Officer (ACET)",
+              "role": "admin",
+              "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "avatarUrl": "/uploads/image-1797593238040-6219a83a.jpg",
+              "viewedAt": "2026-12-19T06:38:09Z"
+            }
+          ],
+          "_lastViewerTs": {
+            "usr-admin-1": 1797662289
+          }
+        },
+        "about": "Engineering undergraduate in CSE at Akshaya College of Engineering & Technology (TNEA 2763), focused on cloud architecture, software development, and placement readiness.",
+        "services": [
+          "Web Application Development",
+          "Cloud & DevOps Basics",
+          "Python Scripting"
+        ],
+        "experience": [
+          {
+            "title": "CSE Summer Intern",
+            "company": "ACET Innovation & Cloud Lab",
+            "type": "Internship",
+            "period": "May 2026 - Jul 2026",
+            "location": "Coimbatore, Tamil Nadu \u00b7 On-site",
+            "desc": "Completed hands-on internship building full-stack web services, containerized deployments with Docker, and automated CI workflows.",
+            "skills": [
+              "Git",
+              "Docker",
+              "REST APIs",
+              "SQL"
+            ]
+          }
+        ],
+        "education": [
+          {
+            "school": "Akshaya College of Engineering & Technology (An Autonomous Institution)",
+            "degree": "B.E. / B.Tech. CSE",
+            "period": "2023 \u2013 2027",
+            "grade": "CGPA: 8.0",
+            "activities": "ACET Coding & Cyber Club, Robotics & 3D Printing Lab, NSS"
+          }
+        ],
+        "certifications": [
+          {
+            "name": "Cloud & DevOps Foundations",
+            "issuer": "ACET Centre for Excellence & NPTEL",
+            "date": "2026",
+            "credentialUrl": ""
+          }
+        ],
+        "skills": [
+          "Python",
+          "Java",
+          "SQL",
+          "Docker",
+          "Git",
+          "Cloud Computing",
+          "Linux"
+        ],
+        "connectedApps": [
+          "GitHub",
+          "Docker Hub",
+          "Google Cloud",
+          "LinkedIn"
+        ]
+      },
+      "connections": [
+        "usr-1797622342300",
+        "usr-admin-1"
+      ],
+      "connectionRequests": []
+    }
+  ],
+  "mentorProfile": {
+    "id": "mentor-usr-admin-1",
+    "name": "arun.R",
+    "pronouns": "",
+    "email": "",
+    "contactEmail": "arun211work@gmail.com",
+    "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+    "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
+    "institution": "Akshaya College of Engineering & Technology (Autonomous)",
+    "publicUrl": "acet.edu.in/in/usr-1797598782569",
+    "linkedinUrl": "https://acet.edu.in/in/usr-1797598782569",
+    "language": "English",
+    "avatarUrl": "",
+    "bannerUrl": "./images/institute.jpg",
+    "about": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
+    "services": [
+      "Academic Mentoring",
+      "Project & Research Guidance",
+      "Technical Training",
+      "Placement Readiness"
+    ],
+    "experience": [
+      {
+        "title": "csc",
+        "company": "Akshaya College of Engineering & Technology (Autonomous)",
+        "type": "Full-time",
+        "period": "Present",
+        "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
+        "desc": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
+        "skills": [
+          "Python",
+          "Java",
+          "SQL",
+          "Docker"
+        ]
+      }
+    ],
+    "education": [
+      {
+        "school": "Anna University / Akshaya College of Engineering & Technology",
+        "degree": "M.E. / Ph.D. (CSE)",
+        "period": "Faculty Credentials",
+        "grade": "",
+        "activities": ""
+      }
+    ],
+    "certifications": [],
+    "skills": [
+      "Python",
+      "Java",
+      "SQL",
+      "Docker",
+      "Git",
+      "Cloud Computing",
+      "Linux"
+    ],
+    "connectedApps": [
+      "LinkedIn",
+      "GitHub"
+    ],
+    "featuredMentor": {
+      "title": "Featured Mentor & Community",
+      "mentorName": "arun.R",
+      "description": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
+      "linkedinUrl": "https://acet.edu.in/in/usr-1797598782569"
+    },
+    "connections": 6,
+    "connectionsCount": 6,
+    "connectionsPreview": [
+      {
+        "id": "usr-student-1",
+        "name": "Aarav Krishnan (Demo User)",
+        "role": "student",
+        "branch": "CSE",
+        "designation": "",
+        "headline": "B.E. CSE (Pre-Final Year) \u00b7 Akshaya College of Engineering & Technology",
+        "avatarUrl": ""
+      },
+      {
+        "id": "usr-1797594269532",
+        "name": "demo",
+        "role": "student",
+        "branch": "CSE",
+        "designation": "",
+        "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+        "avatarUrl": ""
+      },
+      {
+        "id": "usr-1797571194774",
+        "name": "arun",
+        "role": "student",
+        "branch": "CSE",
+        "designation": "",
+        "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+        "avatarUrl": ""
+      },
+      {
+        "id": "usr-1797598782569",
+        "name": "arun.R",
+        "role": "staff",
+        "branch": "CSE",
+        "designation": "csc",
+        "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+        "avatarUrl": ""
+      },
+      {
+        "id": "usr-1797599187302",
+        "name": "demo3123",
+        "role": "staff",
+        "branch": "CSE",
+        "designation": "DSA",
+        "headline": "DSA \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+        "avatarUrl": ""
+      },
+      {
+        "id": "usr-1797602801064",
+        "name": "demo31234",
+        "role": "staff",
+        "branch": "CSE",
+        "designation": "ece",
+        "headline": "ece \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+        "avatarUrl": ""
+      }
+    ],
+    "followers": 0,
+    "followersCount": 0,
+    "followersPreview": [],
+    "followingCount": 0,
+    "followingPreview": [],
+    "dashboard": {
+      "profileViews": 0,
+      "postImpressions": 0,
+      "searchAppearances": 0,
+      "recentViewers": []
+    },
+    "linkedUserId": "usr-admin-1"
+  }
+}

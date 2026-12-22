@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ACET Connect | LinkedIn Campus &amp; AI Placement Network</title>
+  <link rel="icon" type="image/jpeg" href="./acet-logo.jpg" />
+  <link rel="stylesheet" href="./styles.css?v=20261219b" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-search">
+        <a href="#/feed" onclick="navigateTo('feed'); return false;" class="logo-pill" title="Akshaya College of Engineering & Technology">
+          <img src="./acet-logo.jpg" alt="ACET Official Logo" />
+        </a>
+        <div class="search-box">
+          <span class="search-icon" id="icoSearch"></span>
+          <input id="globalSearch" type="search" autocomplete="off" placeholder="Search users, drives, posts, AI..." oninput="onSearchInput()" onfocus="onSearchFocus()" onkeydown="onSearchKey(event)" />
+          <button type="button" id="clearSearchBtn" class="search-clear" title="Clear search" onclick="clearGlobalSearch()">×</button>
+          <div id="searchDropdown" class="search-dropdown"></div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="LinkedIn Navigation">
+        <button class="nav-item active" data-page="feed" onclick="navigateTo('feed')">
+          <span id="navIcoFeed"></span><span class="lbl">Home</span>
+        </button>
+        <button class="nav-item" data-page="network" onclick="navigateTo('network')">
+          <span id="navIcoNetwork"></span><span class="lbl">Network</span>
+          <span class="nav-badge" id="invBadge" style="display:none;">0</span>
+        </button>
+        <button class="nav-item" data-page="drives" onclick="navigateTo('drives')">
+          <span id="navIcoJobs"></span><span class="lbl">Jobs</span>
+        </button>
+        <button class="nav-item" data-page="ai-agent" onclick="navigateTo('ai-agent')">
+          <span id="navIcoMsg"></span><span class="lbl">AI Chat</span>
+        </button>
+        <button class="nav-item" data-page="programmes" onclick="navigateTo('programmes')">
+          <span id="navIcoEdu"></span><span class="lbl">Courses</span>
+        </button>
+        <button class="nav-item" data-page="campus" onclick="navigateTo('campus')">
+          <span id="navIcoCampus"></span><span class="lbl">Campus</span>
+        </button>
+        <button class="nav-item" data-page="profile" onclick="openMyProfile()">
+          <span id="navIcoProfile"></span><span class="lbl">Me</span>
+        </button>
+        <button class="nav-item" id="navAdminTab" data-page="admin" style="display:none;" onclick="navigateTo('admin')">
+          <span id="navIcoAdmin"></span><span class="lbl">Admin</span>
+        </button>
+      </nav>
+
+      <div class="top-actions">
+        <button type="button" class="icon-btn" id="notifBellBtn" title="Notifications" onclick="toggleNotifs(event)">
+          <span id="icoBell"></span>
+          <span class="nav-badge" style="top:2px; right:2px;" id="notifCount">3</span>
+        </button>
+        <button class="icon-btn" title="Toggle Theme" id="themeBtn" onclick="toggleTheme()">
+          <span id="icoTheme"></span>
+        </button>
+        <button class="btn btn-primary" id="postJobTopBtn" style="padding:0.34rem 0.8rem; font-size:0.75rem; display:none;" onclick="openNewDriveModal()">
+          <span id="icoPlus"></span> Post Job
+        </button>
+        <button class="btn btn-outline" id="addUserTopBtn" style="padding:0.32rem 0.75rem; font-size:0.75rem; display:none;" onclick="openUserModal()">
+          + Add User
+        </button>
+        <a href="/login.html" id="signInTopBtn" class="btn btn-primary" style="padding:0.34rem 0.85rem; font-size:0.75rem; text-decoration:none;">Sign in</a>
+        <button class="btn btn-ghost" id="signOutTopBtn" style="padding:0.34rem 0.72rem; font-size:0.74rem; display:none;" onclick="logoutUser()">Sign out</button>
+
+        <div class="notif-pop" id="notifPop" onclick="event.stopPropagation()">
+          <div class="notif-pop-head" style="display:grid; gap:0.4rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+              <div style="display:flex; align-items:center; gap:0.4rem; min-width:0;">
+                <strong style="font-size:0.88rem;">Notifications</strong>
+                <span id="notifHeaderMeta" class="badge" style="font-size:0.68rem;">0</span>
+              </div>
+              <button type="button" id="closeNotifsBtn" class="btn btn-ghost btn-compact" onclick="closeNotifs(event)">Close</button>
+            </div>
+            <div style="display:flex; gap:0.35rem; align-items:center;">
+              <button type="button" id="markAllNotifsBtn" class="btn btn-ghost btn-compact" onclick="markAllNotifsRead(event)">Mark all read</button>
+              <button type="button" id="clearNotifsBtn" class="btn btn-ghost btn-compact" style="color:var(--red);" onclick="clearAllNotifs(event)">Clear</button>
+            </div>
+          </div>
+          <div id="notifList" class="notif-list"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell" id="pageRoot"></main>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <strong>Akshaya College of Engineering and Technology (An Autonomous Institution)</strong> · TNEA Code: 2763<br />
+        Kinathukadavu, Coimbatore – 642 109, Tamil Nadu · Approved by AICTE · Affiliated to Anna University · NAAC &amp; NBA Accredited
+      </div>
+      <div>
+        <a href="https://www.acetcbe.edu.in/" target="_blank" rel="noopener" style="color:var(--primary); text-decoration:none; font-weight:600;">www.acetcbe.edu.in</a> · info@acetcbe.edu.in · 04259-242570
+      </div>
+    </div>
+  </footer>
+
+  <!-- Start Post & All Uploads Modal -->
+  <div class="modal-bg" id="postModal" onclick="if(event.target===this) closePostModal()">
+    <div class="modal" style="max-width:600px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.65rem;">
+        <div>
+          <h3 style="margin:0 0 0.15rem;">Create a post</h3>
+          <p style="margin:0; font-size:0.79rem; color:var(--muted);">Posting as <strong id="postModalUser"></strong> · Share text, images, videos, documents, projects &amp; polls</p>
+        </div>
+        <button type="button" class="btn btn-ghost" style="padding:0.2rem 0.55rem; font-size:0.75rem;" onclick="closePostModal()">✕</button>
+      </div>
+      <form id="postForm" onsubmit="submitPost(event)" style="display:grid; gap:0.6rem; max-height:76vh; overflow-y:auto; padding-right:2px;">
+        <div class="grid-2" style="gap:0.5rem;">
+          <select id="postCategory" class="inp" onchange="onPostCategoryChange()">
+            <option value="Campus Life">Campus Life</option>
+            <option value="Student Project">Student Project / Portfolio</option>
+            <option value="Achievements">Placement / Achievement</option>
+            <option value="Updates">Tech Club / Update</option>
+          </select>
+          <select id="postCelebration" class="inp">
+            <option value="">No milestone tag (standard post)</option>
+            <option value="Placement Offer">Celebrate: Placement Offer</option>
+            <option value="New Internship / Role">Celebrate: New Internship / Role</option>
+            <option value="Certification Earned">Celebrate: Certification Earned</option>
+            <option value="Project Launch">Celebrate: Project Launch</option>
+            <option value="Campus Achievement">Celebrate: Campus Achievement</option>
+          </select>
+        </div>
+
+        <textarea id="postText" class="inp" rows="4" required placeholder="What do you want to talk about? Share updates, placements, photos, videos, PDFs, or projects..."></textarea>
+
+        <!-- Image Upload Panel -->
+        <div id="postPanelImage" class="upload-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <strong style="font-size:0.8rem;">Upload Photo / Image (PNG, JPG, WEBP, GIF — max 16 MB)</strong>
+            <button type="button" class="btn btn-ghost btn-compact" onclick="clearUploadedImage()">Clear</button>
+          </div>
+          <label class="upload-dropzone" for="postImageFile" id="dzPostImage">
+            <input id="postImageFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" class="sr-file-inp" onchange="previewUploadImage(this)" />
+            <div class="upload-dz-left">
+              <span class="upload-dz-ico">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+              </span>
+              <div style="min-width:0;">
+                <div class="upload-dz-title" id="dzPostImageTitle">Drop or choose an image file</div>
+                <div class="upload-dz-sub" id="dzPostImageSub">PNG, JPG, WEBP, GIF, SVG · up to 16 MB</div>
+              </div>
+            </div>
+            <span class="upload-dz-btn" id="dzPostImageBtn">Browse Photo</span>
+          </label>
+          <div id="postImgPreviewWrap" style="display:none;">
+            <img id="postImgPreview" src="" alt="Upload preview" style="width:100%; max-height:170px; object-fit:cover; border-radius:6px; border:1px solid var(--border);" />
+          </div>
+          <select id="postImageSelect" class="inp" onchange="onPresetImageSelect()">
+            <option value="">Or choose an ACET campus photo...</option>
+            <option value="./images/campus.jpg">ACET Main Campus</option>
+            <option value="./images/placement-highlights.png">2025–26 Placement Highlights</option>
+            <option value="./images/placement-banner.jpg">Placement Readiness Training</option>
+            <option value="./images/library.jpg">ACET Central Library</option>
+            <option value="./images/auditorium.jpg">Auditorium &amp; Seminars</option>
+            <option value="./images/autonomous.webp">Autonomous Recognition Banner</option>
+          </select>
+        </div>
+
+        <!-- Video Upload Panel -->
+        <div id="postPanelVideo" class="upload-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <strong style="font-size:0.8rem;">Upload Video (MP4, WEBM, MOV — max 16 MB)</strong>
+            <button type="button" class="btn btn-ghost btn-compact" onclick="clearUploadedVideo()">Clear</button>
+          </div>
+          <label class="upload-dropzone" for="postVideoFile" id="dzPostVideo">
+            <input id="postVideoFile" type="file" accept="video/mp4,video/webm,video/quicktime,video/ogg" class="sr-file-inp" onchange="previewUploadVideo(this)" />
+            <div class="upload-dz-left">
+              <span class="upload-dz-ico">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="m17 10 5-3v10l-5-3Z"/></svg>
+              </span>
+              <div style="min-width:0;">
+                <div class="upload-dz-title" id="dzPostVideoTitle">Drop or choose a video clip</div>
+                <div class="upload-dz-sub" id="dzPostVideoSub">MP4, WEBM, MOV, OGG · up to 16 MB</div>
+              </div>
+            </div>
+            <span class="upload-dz-btn" id="dzPostVideoBtn">Browse Video</span>
+          </label>
+          <div id="postVideoPreviewWrap" style="display:none;">
+            <video id="postVideoPreview" controls style="width:100%; max-height:200px; border-radius:6px; border:1px solid var(--border); background:#000;"></video>
+          </div>
+          <div id="postVideoLabel" style="font-size:0.74rem; color:var(--muted);"></div>
+        </div>
+
+        <!-- Document Upload Panel -->
+        <div id="postPanelDocument" class="upload-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <strong style="font-size:0.8rem;">Upload Document / Slides (PDF, DOCX, PPTX, XLSX — max 16 MB)</strong>
+            <button type="button" class="btn btn-ghost btn-compact" onclick="clearUploadedDoc()">Clear</button>
+          </div>
+          <label class="upload-dropzone" for="postDocFile" id="dzPostDoc">
+            <input id="postDocFile" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.md,.csv" class="sr-file-inp" onchange="onDocFileSelect(this)" />
+            <div class="upload-dz-left">
+              <span class="upload-dz-ico">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+              </span>
+              <div style="min-width:0;">
+                <div class="upload-dz-title" id="dzPostDocTitle">Drop or choose a document / deck</div>
+                <div class="upload-dz-sub" id="dzPostDocSub">PDF, DOCX, PPTX, XLSX, CSV, MD · up to 16 MB</div>
+              </div>
+            </div>
+            <span class="upload-dz-btn" id="dzPostDocBtn">Browse File</span>
+          </label>
+          <div id="postDocLabel" style="font-size:0.74rem; color:var(--muted);"></div>
+        </div>
+
+        <!-- Project Upload Section -->
+        <div id="projectFieldsWrap" class="upload-panel" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <strong style="font-size:0.82rem; color:var(--primary);">Project Showcase &amp; Bundle Upload</strong>
+            <button type="button" class="btn btn-ghost btn-compact" onclick="clearUploadedProject()">Clear</button>
+          </div>
+          <input id="projTitle" class="inp" placeholder="Project Title (e.g., Smart Campus Energy Monitor)" />
+          <input id="projStack" class="inp" placeholder="Tech Stack (comma-separated: Python, React, Docker)" />
+          <div class="grid-2" style="gap:0.45rem;">
+            <input id="projRepo" class="inp" type="url" placeholder="GitHub URL (https://...)" />
+            <input id="projLive" class="inp" type="url" placeholder="Live Demo URL (https://...)" />
+          </div>
+          <div>
+            <label class="field-lbl">Project Code / Report Bundle</label>
+            <label class="upload-dropzone" for="postProjectFile" id="dzPostProject">
+              <input id="postProjectFile" type="file" accept=".pdf,.zip,.rar,.pptx,.ppt,.docx,.doc,.md,.txt,.csv,.json,.py,.js,.html,.css" class="sr-file-inp" onchange="onProjectFileSelect(this)" />
+              <div class="upload-dz-left">
+                <span class="upload-dz-ico">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+                </span>
+                <div style="min-width:0;">
+                  <div class="upload-dz-title" id="dzPostProjectTitle">Drop or attach project bundle</div>
+                  <div class="upload-dz-sub" id="dzPostProjectSub">PDF, ZIP, PPTX, DOCX, code files · up to 16 MB</div>
+                </div>
+              </div>
+              <span class="upload-dz-btn" id="dzPostProjectBtn">Browse File</span>
+            </label>
+            <div id="projFileLabel" style="font-size:0.74rem; color:var(--muted); margin-top:4px;"></div>
+          </div>
+        </div>
+
+        <!-- Poll & Schedule Extras Panel -->
+        <div id="postPanelExtras" class="upload-panel" style="display:none;">
+          <strong style="font-size:0.8rem;">Add Live Poll &amp; Schedule Note (optional)</strong>
+          <input id="postPollQuestion" class="inp" placeholder="Poll question (e.g., Best prep topic for next bootcamp?)" />
+          <input id="postPollOptions" class="inp" placeholder="Options (comma-separated: System Design, Cloud Labs, Mock HR)" />
+          <input id="postScheduleLabel" class="inp" placeholder="Custom timestamp / schedule note (optional, e.g., Scheduled · Today 6 PM)" />
+        </div>
+
+        <div id="postUploadMsg" style="font-size:0.78rem; font-weight:600;"></div>
+
+        <!-- LinkedIn-style Composer Footer Toolbar -->
+        <div class="post-toolbar">
+          <div class="post-tools-left">
+            <button type="button" class="tool-pill" onclick="proofreadPostText()" title="Polish & add ACET hashtags">Proofread</button>
+            <button type="button" class="tool-icon-btn" id="btnToolImage" onclick="togglePostPanel('image')" title="Upload Image / Photo">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+            </button>
+            <button type="button" class="tool-icon-btn" id="btnToolVideo" onclick="togglePostPanel('video')" title="Upload Video">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="15" height="12" rx="2"/><path d="m17 10 5-3v10l-5-3Z"/></svg>
+            </button>
+            <button type="button" class="tool-icon-btn" id="btnToolDoc" onclick="togglePostPanel('document')" title="Upload Document / PDF / Slides">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+            </button>
+            <button type="button" class="tool-icon-btn" id="btnToolProject" onclick="togglePostPanel('project')" title="Upload Project Showcase & Code Bundle">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+            </button>
+            <button type="button" class="tool-icon-btn" id="btnToolExtras" onclick="togglePostPanel('extras')" title="Add Poll, Milestone or Schedule">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+            </button>
+          </div>
+          <div style="display:flex; gap:0.45rem; align-items:center;">
+            <button type="button" class="tool-icon-btn" onclick="togglePostPanel('extras', true)" title="Schedule / Poll options">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            </button>
+            <button type="button" class="btn btn-ghost" onclick="closePostModal()">Cancel</button>
+            <button type="submit" id="postSubmitBtn" class="btn btn-primary">Post</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Easy Apply Modal -->
+  <div class="modal-bg" id="applyModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3 id="modalTitle" style="margin:0 0 0.2rem;">Easy Apply</h3>
+      <p id="modalSub" style="margin:0 0 0.85rem; font-size:0.82rem; color:var(--muted);"></p>
+      <form onsubmit="submitApplication(event)" style="display:grid; gap:0.65rem;">
+        <input type="hidden" id="applyDriveId" />
+        <input id="studentName" class="inp" required placeholder="Full Name" />
+        <div class="grid-2" style="gap:0.5rem;">
+          <input id="studentEmail" class="inp" type="email" required placeholder="ACET Email" />
+          <input id="studentPhone" class="inp" type="tel" required placeholder="Contact Number (e.g., +91 98765 43210)" />
+        </div>
+        <div class="grid-2" style="gap:0.5rem;">
+          <input id="studentBranch" class="inp" required placeholder="Branch (e.g., CSE)" />
+          <input id="studentCgpa" class="inp" type="number" step="0.01" min="0" max="10" required placeholder="CGPA" />
+        </div>
+        <input id="studentLinkedin" class="inp" type="url" placeholder="LinkedIn Profile Link (https://www.linkedin.com/in/...)" />
+        <div style="display:grid; gap:0.35rem;">
+          <label class="field-lbl" style="margin:0;">Resume / CV Attachment</label>
+          <label class="upload-dropzone" for="studentResumeFile" id="dzStudentResume">
+            <input id="studentResumeFile" class="sr-file-inp" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" onchange="onResumeFileSelect(this)" />
+            <div class="upload-dz-left">
+              <span class="upload-dz-ico">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+              </span>
+              <div style="min-width:0;">
+                <div class="upload-dz-title" id="dzStudentResumeTitle">Upload Resume / CV</div>
+                <div class="upload-dz-sub" id="dzStudentResumeSub">PDF, DOC, DOCX · up to 16 MB</div>
+              </div>
+            </div>
+            <span class="upload-dz-btn" id="dzStudentResumeBtn">Browse Resume</span>
+          </label>
+          <div id="studentResumeSaved" style="font-size:0.73rem; color:var(--muted);"></div>
+        </div>
+        <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit application</button>
+        </div>
+      </form>
+      <div id="applyMsg" style="margin-top:0.65rem; font-size:0.82rem; color:var(--green); font-weight:600;"></div>
+    </div>
+  </div>
+
+  <!-- Post Job Modal (Admin) -->
+  <div class="modal-bg" id="newDriveModal" onclick="if(event.target===this) closeNewDriveModal()">
+    <div class="modal">
+      <h3 id="newDriveModalTitle" style="margin:0 0 0.2rem;">Post a Campus Job / Placement Drive</h3>
+      <p style="margin:0 0 0.85rem; font-size:0.82rem; color:var(--muted);">Placement Officer admin access required.</p>
+      <form onsubmit="submitNewDrive(event)" style="display:grid; gap:0.6rem;">
+        <input id="newCompany" class="inp" required placeholder="Company Name (e.g., Infosys / Nvidia)" />
+        <input id="newRole" class="inp" required placeholder="Job Title (e.g., Specialist Programmer)" />
+        <div class="grid-2" style="gap:0.5rem;">
+          <input id="newPackage" class="inp" placeholder="Package (e.g., 9.5 LPA)" />
+          <input id="newMinCgpa" class="inp" type="number" step="0.1" min="0" max="10" placeholder="Min CGPA (e.g., 7.0)" />
+        </div>
+        <div class="grid-2" style="gap:0.5rem;">
+          <input id="newDate" class="inp" type="date" required />
+          <input id="newLocation" class="inp" placeholder="Location (e.g., Coimbatore)" />
+        </div>
+        <input id="newBranches" class="inp" placeholder="Eligible Branches (e.g., CSE, AI&DS, ECE)" />
+        <input id="newRounds" class="inp" placeholder="Interview Rounds (e.g., Coding -> Tech -> HR)" />
+        <div class="upload-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+            <strong style="font-size:0.8rem;">Company Logo / Drive Image (optional)</strong>
+            <button type="button" class="btn btn-ghost btn-compact" onclick="clearDriveLogo()">Clear</button>
+          </div>
+          <label class="upload-dropzone" for="newDriveLogoFile" id="dzDriveLogo">
+            <input id="newDriveLogoFile" class="sr-file-inp" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" onchange="previewDriveLogo(this)" />
+            <div class="upload-dz-left">
+              <span class="upload-dz-ico">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+              </span>
+              <div style="min-width:0;">
+                <div class="upload-dz-title" id="dzDriveLogoTitle">Drop or choose a company logo / image</div>
+                <div class="upload-dz-sub" id="dzDriveLogoSub">PNG, JPG, WEBP, SVG · up to 16 MB</div>
+              </div>
+            </div>
+            <span class="upload-dz-btn" id="dzDriveLogoBtn">Browse Image</span>
+          </label>
+          <div id="newDriveLogoPreviewWrap" style="display:none; align-items:center; gap:0.65rem;">
+            <img id="newDriveLogoPreview" src="" alt="Company logo preview" style="width:52px; height:52px; object-fit:contain; border-radius:8px; border:1px solid var(--border); background:#ffffff; padding:3px;" />
+            <span style="font-size:0.75rem; color:var(--muted);">Logo preview ready</span>
+          </div>
+        </div>
+        <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+          <button type="button" class="btn btn-ghost" onclick="closeNewDriveModal()">Cancel</button>
+          <button type="submit" id="newDriveSubmitBtn" class="btn btn-primary">Publish Job</button>
+        </div>
+      </form>
+      <div id="newDriveMsg" style="margin-top:0.65rem; font-size:0.82rem; color:var(--green); font-weight:600;"></div>
+    </div>
+  </div>
+
+  <!-- Add / Manage Users Modal (Admin) -->
+  <div class="modal-bg" id="userModal" onclick="if(event.target===this) closeUserModal()">
+    <div class="modal" style="max-width:560px;">
+      <h3 style="margin:0 0 0.2rem;">Add Staff or Student &amp; User Directory</h3>
+      <p style="margin:0 0 0.85rem; font-size:0.82rem; color:var(--muted);">Create separate Staff / Faculty, Student, or Placement Admin accounts with PBKDF2-SHA256 encryption.</p>
+      <form onsubmit="submitNewUser(event)" style="display:grid; gap:0.6rem;">
+        <div class="grid-3" style="gap:0.5rem;">
+          <div>
+            <label class="field-lbl">Account Type</label>
+            <select id="usrRole" class="inp" onchange="onUserRoleChange()">
+              <option value="student">Student</option>
+              <option value="staff">Staff / Faculty</option>
+              <option value="admin">Placement Admin</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl">Full Name</label>
+            <input id="usrName" class="inp" required placeholder="e.g., Dr. M. Nisha / Divya S" />
+          </div>
+          <div>
+            <label class="field-lbl">ACET Email</label>
+            <input id="usrEmail" class="inp" type="email" required placeholder="name@acetcbe.edu.in" />
+          </div>
+        </div>
+        <div class="grid-2" style="gap:0.5rem;">
+          <div>
+            <label class="field-lbl" id="usrBranchLabel">Branch / Department</label>
+            <select id="usrBranch" class="inp">
+              <option value="CSE">B.E. CSE</option>
+              <option value="CSE-CYBER">CSE (Cyber Security)</option>
+              <option value="AI&DS">AI &amp; Data Science</option>
+              <option value="CSBS">CSBS</option>
+              <option value="ECE">B.E. ECE</option>
+              <option value="EEE">B.E. EEE</option>
+              <option value="MECH">B.E. Mechanical</option>
+              <option value="MCT">B.E. Mechatronics</option>
+              <option value="CIVIL">B.E. Civil</option>
+              <option value="S&H">Science &amp; Humanities</option>
+              <option value="PLACEMENT">Training &amp; Placement Cell</option>
+            </select>
+          </div>
+          <div id="usrCgpaWrap">
+            <label class="field-lbl">Student CGPA</label>
+            <input id="usrCgpa" class="inp" type="number" step="0.1" min="0" max="10" value="8.0" placeholder="CGPA" />
+          </div>
+          <div id="usrDesigWrap" style="display:none;">
+            <label class="field-lbl">Staff Designation</label>
+            <input id="usrDesignation" class="inp" placeholder="e.g., Professor &amp; HOD / Assistant Professor" />
+          </div>
+        </div>
+        <div id="usrStaffExtraWrap" class="grid-2" style="display:none; gap:0.5rem;">
+          <div>
+            <label class="field-lbl">Staff / Employee ID (optional)</label>
+            <input id="usrEmployeeId" class="inp" placeholder="e.g., ACET-FAC-101" />
+          </div>
+          <div>
+            <label class="field-lbl">LinkedIn Profile URL (optional)</label>
+            <input id="usrLinkedinUrl" class="inp" type="url" placeholder="https://www.linkedin.com/in/..." />
+          </div>
+        </div>
+        <div>
+          <label class="field-lbl">Temporary Password (8+ characters)</label>
+          <input id="usrPassword" class="inp" type="password" minlength="8" required placeholder="Create password (8+ characters)" />
+        </div>
+        <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+          <button type="button" class="btn btn-ghost" onclick="closeUserModal()">Cancel</button>
+          <button type="submit" id="usrSubmitBtn" class="btn btn-primary">Create User Account</button>
+        </div>
+      </form>
+      <div id="usrMsg" style="margin-top:0.55rem; font-size:0.82rem; font-weight:600;"></div>
+      <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid var(--border);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.4rem; margin-bottom:0.45rem;">
+          <strong style="font-size:0.82rem;">Registered Staff &amp; Students</strong>
+          <div style="display:flex; gap:0.3rem; flex-wrap:wrap;">
+            <button type="button" class="fpill active" data-mu="all" onclick="setModalUserFilter('all', this)">All</button>
+            <button type="button" class="fpill" data-mu="staff" onclick="setModalUserFilter('staff', this)">Staff</button>
+            <button type="button" class="fpill" data-mu="student" onclick="setModalUserFilter('student', this)">Students</button>
+            <button type="button" class="fpill" data-mu="admin" onclick="setModalUserFilter('admin', this)">Admins</button>
+          </div>
+        </div>
+        <div id="usersDirectoryList" style="max-height:175px; overflow-y:auto; display:grid; gap:0.35rem;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile Section Editor Modal -->
+  <div class="modal-bg" id="profileSectionModal" onclick="if(event.target===this) closeProfileSectionModal()">
+    <div class="modal" style="max-width:520px;">
+      <h3 id="profModalTitle" style="margin:0 0 0.25rem;">Edit Profile Section</h3>
+      <p id="profModalSub" style="margin:0 0 0.85rem; font-size:0.8rem; color:var(--muted);"></p>
+      <form id="profSectionForm" onsubmit="submitProfileSection(event)" style="display:grid; gap:0.65rem;">
+        <div id="profModalFields" style="display:grid; gap:0.6rem;"></div>
+        <div id="profModalMsg" style="font-size:0.78rem; font-weight:600;"></div>
+        <div style="display:flex; gap:0.5rem; justify-content:flex-end;">
+          <button type="button" class="btn btn-ghost" onclick="closeProfileSectionModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contact Info Modal -->
+  <div class="modal-bg" id="contactInfoModal" onclick="if(event.target===this) closeContactInfoModal()">
+    <div class="modal" style="max-width:440px;">
+      <h3 id="contactModalName" style="margin:0 0 0.35rem;">Contact Info</h3>
+      <div id="contactModalBody" style="display:grid; gap:0.55rem; font-size:0.84rem; margin-bottom:1rem;"></div>
+      <div style="display:flex; justify-content:flex-end;">
+        <button class="btn btn-outline" onclick="closeContactInfoModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Connections & Followers Modal -->
+  <div class="modal-bg" id="networkViewModal" onclick="if(event.target===this) closeNetworkViewModal()">
+    <div class="modal" style="max-width:520px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
+        <h3 id="netViewModalTitle" style="margin:0;">Connections &amp; Followers</h3>
+        <button type="button" class="btn btn-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="closeNetworkViewModal()">✕</button>
+      </div>
+      <div id="netViewTabs" style="display:flex; gap:0.4rem; margin-bottom:0.75rem;"></div>
+      <div id="netViewList" style="max-height:320px; overflow-y:auto; display:grid; gap:0.45rem; margin-bottom:0.85rem;"></div>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">
+        <button type="button" class="btn btn-outline" onclick="closeNetworkViewModal(); navigateTo('network')">Open Full Directory →</button>
+        <button type="button" class="btn btn-ghost" onclick="closeNetworkViewModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dashboard Analytics Modal -->
+  <div class="modal-bg" id="analyticsModal" onclick="if(event.target===this) closeAnalyticsModal()">
+    <div class="modal" style="max-width:560px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
+        <div>
+          <h3 id="analyticsModalTitle" style="margin:0;">Dashboard Analytics</h3>
+          <p id="analyticsModalSub" style="margin:2px 0 0; font-size:0.76rem; color:var(--muted);">Live synced metrics from your ACET activity &amp; network</p>
+        </div>
+        <button type="button" class="btn btn-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="closeAnalyticsModal()">✕</button>
+      </div>
+      <div id="analyticsTabs" style="display:flex; gap:0.35rem; flex-wrap:wrap; margin-bottom:0.75rem;"></div>
+      <div id="analyticsBody" style="max-height:350px; overflow-y:auto; display:grid; gap:0.5rem; margin-bottom:0.85rem;"></div>
+      <div style="display:flex; justify-content:flex-end; gap:0.45rem;">
+        <button type="button" class="btn btn-outline" onclick="closeAnalyticsModal(); loadProfileData(profileView, viewedUserId)">Refresh Metrics</button>
+        <button type="button" class="btn btn-primary" onclick="closeAnalyticsModal()">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Reset User Password Modal -->
+  <div class="modal-bg" id="resetPasswordModal" onclick="if(event.target===this) closeResetPasswordModal()">
+    <div class="modal" style="max-width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; margin-bottom:0.6rem;">
+        <div>
+          <h3 style="margin:0;">Reset User Password</h3>
+          <p id="resetPwSub" style="margin:2px 0 0; font-size:0.78rem; color:var(--muted);"></p>
+        </div>
+        <button type="button" class="btn btn-ghost" style="padding:0.2rem 0.6rem; font-size:0.75rem;" onclick="closeResetPasswordModal()">✕</button>
+      </div>
+      <form id="resetPwForm" onsubmit="submitResetPassword(event)" style="display:grid; gap:0.6rem;">
+        <input type="hidden" id="resetPwUserId" />
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.22rem;">
+            <label class="field-lbl" style="margin:0;">New Temporary Password (8+ characters)</label>
+            <div style="display:flex; gap:0.3rem;">
+              <button type="button" class="btn btn-ghost btn-compact" onclick="generateTempPassword()">Generate</button>
+              <button type="button" class="btn btn-ghost btn-compact" onclick="toggleResetPwVisibility(this)">Show</button>
+            </div>
+          </div>
+          <input id="resetPwNew" class="inp" type="password" minlength="8" required placeholder="Enter new password (8+ characters)" />
+        </div>
+        <div>
+          <label class="field-lbl">Confirm New Password</label>
+          <input id="resetPwConfirm" class="inp" type="password" minlength="8" required placeholder="Confirm new password" />
+        </div>
+        <div style="font-size:0.73rem; color:var(--muted);">
+          Resetting updates the user&apos;s password immediately and signs out their active device session.
+        </div>
+        <div id="resetPwMsg" style="font-size:0.78rem; font-weight:600;"></div>
+        <div style="display:flex; justify-content:flex-end; gap:0.45rem;">
+          <button type="button" class="btn btn-ghost" onclick="closeResetPasswordModal()">Cancel</button>
+          <button type="submit" id="resetPwSubmitBtn" class="btn btn-primary">Reset Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Lightbox Modal -->
+  <div class="modal-bg" id="lightboxModal" onclick="if(event.target===this) closeLightbox()">
+    <div class="modal" style="max-width:860px; padding:0.9rem;">
+      <img id="lightboxImg" src="" alt="Preview" style="width:100%; max-height:72vh; object-fit:contain; border-radius:8px; display:block; background:var(--surface-alt);" />
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:1rem; margin-top:0.65rem;">
+        <strong id="lightboxCap" style="font-size:0.84rem;"></strong>
+        <button class="btn btn-outline" onclick="closeLightbox()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js?v=20261219b"></script>
+</body>
+</html>
