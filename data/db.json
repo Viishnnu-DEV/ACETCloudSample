@@ -5,7 +5,7 @@
       "company": "Zoho Corporation",
       "role": "Software Developer",
       "package": "8.4 LPA",
-      "minCgpa": 7.0,
+      "minCgpa": 7,
       "branches": [
         "CSE",
         "CSE-CYBER",
@@ -24,7 +24,7 @@
       "company": "TCS Ninja & Digital",
       "role": "Systems Engineer",
       "package": "3.6 - 7.0 LPA",
-      "minCgpa": 6.0,
+      "minCgpa": 6,
       "branches": [
         "CSE",
         "CSE-CYBER",
@@ -55,7 +55,7 @@
       "email": "demo@agmil.com",
       "phone": "43356654",
       "branch": "CSE",
-      "cgpa": 8.0,
+      "cgpa": 8,
       "linkedinUrl": "https://www.linkedin.com/school/akshaya-college-of-engineering-and-technology/",
       "resumeUrl": "",
       "resumeName": "",
@@ -68,10 +68,10 @@
       "id": "post-1797623842045",
       "ownerId": "usr-admin-1",
       "author": "Placement Officer (ACET)",
-      "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+      "headline": "Training & Placement Cell · Akshaya College of Engineering & Technology (Autonomous)",
       "category": "Campus Life",
       "time": "Just now",
-      "text": "Proud to showcase **Akshaya College of Engineering and Technology**, a place dedicated to academic excellence, innovation, and holistic student development. With a beautiful campus, modern infrastructure, and a vibrant learning environment, the institution empowers students with the knowledge, skills, and confidence to shape a successful future. A place where learning meets innovation and dreams turn into achievements! \ud83c\udf93\n\n#AkshayaCollege #EngineeringEducation #CampusLife #Innovation #Education #StudentDevelopment",
+      "text": "Proud to showcase **Akshaya College of Engineering and Technology**, a place dedicated to academic excellence, innovation, and holistic student development. With a beautiful campus, modern infrastructure, and a vibrant learning environment, the institution empowers students with the knowledge, skills, and confidence to shape a successful future. A place where learning meets innovation and dreams turn into achievements! 🎓\n\n#AkshayaCollege #EngineeringEducation #CampusLife #Innovation #Education #StudentDevelopment",
       "image": "/uploads/image-1797623842032-ca0c059e.jpg",
       "likes": 1,
       "impressions": 0,
@@ -87,7 +87,7 @@
       "id": "post-1797622878962",
       "ownerId": "usr-admin-1",
       "author": "Placement Officer (ACET)",
-      "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+      "headline": "Training & Placement Cell · Akshaya College of Engineering & Technology (Autonomous)",
       "category": "Achievements",
       "time": "Just now",
       "text": "Reposted from Dr. Placement & Career Hub: Intensive group discussion, system design, and technical interview readiness sessions underway for pre-final and final-year engineers ahead of Zoho, TCS, and Freshworks drives",
@@ -108,10 +108,10 @@
       "id": "post-1797623780274",
       "ownerId": "usr-admin-1",
       "author": "Placement Officer (ACET)",
-      "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+      "headline": "Training & Placement Cell · Akshaya College of Engineering & Technology (Autonomous)",
       "category": "Campus Life",
       "time": "Just now",
-      "text": "Proud to showcase **Akshaya College of Engineering and Technology**, a place dedicated to academic excellence, innovation, and holistic student development. With a beautiful campus, modern infrastructure, and a vibrant learning environment, the institution empowers students with the knowledge, skills, and confidence to shape a successful future. A place where learning meets innovation and dreams turn into achievements! \ud83c\udf93\n\n#AkshayaCollege #EngineeringEducation #CampusLife #Innovation #Education #StudentDevelopment\n\n#ACET #CampusPlacements",
+      "text": "Proud to showcase **Akshaya College of Engineering and Technology**, a place dedicated to academic excellence, innovation, and holistic student development. With a beautiful campus, modern infrastructure, and a vibrant learning environment, the institution empowers students with the knowledge, skills, and confidence to shape a successful future. A place where learning meets innovation and dreams turn into achievements! 🎓\n\n#AkshayaCollege #EngineeringEducation #CampusLife #Innovation #Education #StudentDevelopment\n\n#ACET #CampusPlacements",
       "image": "/uploads/image-1797623780242-4860023d.jpg",
       "likes": 0,
       "impressions": 0,
@@ -127,7 +127,7 @@
       "id": "post-1797615137520",
       "ownerId": "usr-1797622342300",
       "author": "arun",
-      "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+      "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
       "category": "Updates",
       "time": "Just now",
       "text": "Reposted from Dr. Placement & Career Hub: Intensive group discussion, system design, and technical interview readiness sessions underway for pre-final and final-year engineers ahead of Zoho, TCS, and Freshworks drives.",
@@ -198,7 +198,7 @@
       "role": "admin",
       "branch": "CSE",
       "cgpa": 9.5,
-      "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+      "headline": "Training & Placement Cell · Akshaya College of Engineering & Technology (Autonomous)",
       "passwordHash": "pbkdf2_sha256$d7db9d9ba6149d32f48562d6e5790cfb$a1a55f39165ef649f472f6cd436456903dd81a20e7beac717611db233b7cf45b",
       "activeSessionId": "eadae87c60fdf38fc233241d37cf2416",
       "lastLoginAt": "2026-12-19T05:32:28Z",
@@ -214,7 +214,7 @@
         "resumeName": "",
         "avatarUrl": "/uploads/image-1797593238040-6219a83a.jpg",
         "bannerUrl": "./images/institute.jpg",
-        "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+        "headline": "Training & Placement Cell · Akshaya College of Engineering & Technology (Autonomous)",
         "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
         "institution": "Akshaya College of Engineering & Technology (Autonomous)",
         "connections": 6,
@@ -228,7 +228,7 @@
             "role": "student",
             "branch": "CSE",
             "designation": "",
-            "headline": "B.E. CSE (Pre-Final Year) \u00b7 Akshaya College of Engineering & Technology",
+            "headline": "B.E. CSE (Pre-Final Year) · Akshaya College of Engineering & Technology",
             "avatarUrl": ""
           },
           {
@@ -237,7 +237,7 @@
             "role": "student",
             "branch": "CSE",
             "designation": "",
-            "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+            "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
             "avatarUrl": ""
           },
           {
@@ -246,7 +246,7 @@
             "role": "student",
             "branch": "CSE",
             "designation": "",
-            "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+            "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
             "avatarUrl": ""
           },
           {
@@ -255,7 +255,7 @@
             "role": "staff",
             "branch": "CSE",
             "designation": "csc",
-            "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "headline": "csc · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
             "avatarUrl": ""
           },
           {
@@ -264,7 +264,7 @@
             "role": "staff",
             "branch": "CSE",
             "designation": "DSA",
-            "headline": "DSA \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "headline": "DSA · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
             "avatarUrl": ""
           },
           {
@@ -273,7 +273,7 @@
             "role": "staff",
             "branch": "CSE",
             "designation": "ece",
-            "headline": "ece \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "headline": "ece · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
             "avatarUrl": ""
           }
         ],
@@ -298,7 +298,7 @@
               "id": "usr-1797622342300",
               "name": "arun",
               "role": "staff",
-              "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "headline": "csc · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
               "avatarUrl": "/uploads/image-1797624134603-4918cef6.jpg",
               "viewedAt": "2026-12-19T05:43:06Z"
             },
@@ -306,7 +306,7 @@
               "id": "usr-1797651252059",
               "name": "Temp Verifier",
               "role": "student",
-              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
               "avatarUrl": "",
               "viewedAt": "2026-12-19T03:34:13Z"
             },
@@ -314,7 +314,7 @@
               "id": "usr-student-1",
               "name": "Aarav Krishnan (Demo User)",
               "role": "student",
-              "headline": "B.E. CSE (Pre-Final Year) \u00b7 Akshaya College of Engineering & Technology",
+              "headline": "B.E. CSE (Pre-Final Year) · Akshaya College of Engineering & Technology",
               "avatarUrl": "",
               "viewedAt": "2026-12-18T19:31:48Z"
             },
@@ -322,7 +322,7 @@
               "id": "usr-1797571194774",
               "name": "arun",
               "role": "student",
-              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
               "avatarUrl": "/uploads/image-1797615094656-26c5a9a2.png",
               "viewedAt": "2026-12-18T18:00:30Z"
             }
@@ -347,7 +347,7 @@
             "company": "Akshaya College of Engineering & Technology",
             "type": "Full-time",
             "period": "2024 - Present",
-            "location": "Coimbatore, Tamil Nadu \u00b7 On-site",
+            "location": "Coimbatore, Tamil Nadu · On-site",
             "desc": "Coordinating campus recruitment drives (Zoho, TCS, Freshworks, Nvidia), pre-placement bootcamps, and career readiness programs.",
             "skills": [
               "Campus Hiring",
@@ -360,7 +360,7 @@
           {
             "school": "Akshaya College of Engineering & Technology (An Autonomous Institution)",
             "degree": "B.E. / B.Tech. CSE",
-            "period": "2023 \u2013 2027",
+            "period": "2023 – 2027",
             "grade": "CGPA: 9.5",
             "activities": "ACET Coding & Cyber Club, Robotics & 3D Printing Lab, NSS"
           }
@@ -392,7 +392,7 @@
           "pronouns": "",
           "email": "",
           "contactEmail": "arun211work@gmail.com",
-          "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+          "headline": "csc · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
           "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
           "institution": "Akshaya College of Engineering & Technology (Autonomous)",
           "publicUrl": "acet.edu.in/in/usr-1797598782569",
@@ -461,7 +461,7 @@
               "role": "student",
               "branch": "CSE",
               "designation": "",
-              "headline": "B.E. CSE (Pre-Final Year) \u00b7 Akshaya College of Engineering & Technology",
+              "headline": "B.E. CSE (Pre-Final Year) · Akshaya College of Engineering & Technology",
               "avatarUrl": ""
             },
             {
@@ -470,7 +470,7 @@
               "role": "student",
               "branch": "CSE",
               "designation": "",
-              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
               "avatarUrl": ""
             },
             {
@@ -479,7 +479,7 @@
               "role": "student",
               "branch": "CSE",
               "designation": "",
-              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
               "avatarUrl": ""
             },
             {
@@ -488,7 +488,7 @@
               "role": "staff",
               "branch": "CSE",
               "designation": "csc",
-              "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "headline": "csc · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
               "avatarUrl": ""
             },
             {
@@ -497,7 +497,7 @@
               "role": "staff",
               "branch": "CSE",
               "designation": "DSA",
-              "headline": "DSA \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "headline": "DSA · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
               "avatarUrl": ""
             },
             {
@@ -506,7 +506,7 @@
               "role": "staff",
               "branch": "CSE",
               "designation": "ece",
-              "headline": "ece \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "headline": "ece · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
               "avatarUrl": ""
             }
           ],
@@ -559,8 +559,8 @@
       "branch": "CSE",
       "designation": "csc",
       "employeeId": "",
-      "cgpa": 0.0,
-      "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+      "cgpa": 0,
+      "headline": "csc · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
       "passwordHash": "pbkdf2_sha256$46832cf6aa33760bdddc8edf11b8a4f9$387ccad03a631813a01fbc856c52961e134bf3a35eb215b7c2e0aeadacc42a0d",
       "activeSessionId": "4ac079ba62dee20fcec69f8b0b647bca",
       "lastLoginAt": "2026-12-19T06:13:06Z",
@@ -577,7 +577,7 @@
         "resumeName": "",
         "avatarUrl": "/uploads/image-1797624134603-4918cef6.jpg",
         "bannerUrl": "./images/institute.jpg",
-        "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+        "headline": "csc · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
         "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
         "institution": "Akshaya College of Engineering & Technology (Autonomous)",
         "connections": 0,
@@ -594,7 +594,7 @@
             "role": "admin",
             "branch": "CSE",
             "designation": "",
-            "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "headline": "Training & Placement Cell · Akshaya College of Engineering & Technology (Autonomous)",
             "avatarUrl": "/uploads/image-1797593238040-6219a83a.jpg"
           }
         ],
@@ -614,7 +614,7 @@
               "id": "usr-1797661281434",
               "name": "Yogesh",
               "role": "student",
-              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
               "avatarUrl": "",
               "viewedAt": "2026-12-19T06:24:18Z"
             },
@@ -622,7 +622,7 @@
               "id": "usr-1797622390858",
               "name": "demo1",
               "role": "student",
-              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
               "avatarUrl": "",
               "viewedAt": "2026-12-18T19:48:23Z"
             },
@@ -630,7 +630,7 @@
               "id": "usr-admin-1",
               "name": "Placement Officer (ACET)",
               "role": "admin",
-              "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "headline": "Training & Placement Cell · Akshaya College of Engineering & Technology (Autonomous)",
               "avatarUrl": "/uploads/image-1797593238040-6219a83a.jpg",
               "viewedAt": "2026-12-18T19:47:36Z"
             },
@@ -638,7 +638,7 @@
               "id": "usr-1797623134511",
               "name": "Temp Verifier",
               "role": "student",
-              "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+              "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
               "avatarUrl": "",
               "viewedAt": "2026-12-18T19:45:35Z"
             }
@@ -648,7 +648,8 @@
             "usr-1797623134511": 1797623135,
             "usr-admin-1": 1797623256,
             "usr-1797661281434": 1797661458
-          }
+          },
+          "searchAppearances": 3
         },
         "about": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
         "services": [
@@ -663,7 +664,7 @@
             "company": "Akshaya College of Engineering & Technology (Autonomous)",
             "type": "Full-time",
             "period": "Present",
-            "location": "Coimbatore, Tamil Nadu \u00b7 On-site",
+            "location": "Coimbatore, Tamil Nadu · On-site",
             "desc": "Teaching core CSE courses, guiding student capstone projects, and supporting industry-aligned skill training.",
             "skills": [
               "Technical Mentoring",
@@ -678,7 +679,7 @@
             "degree": "M.E. / Ph.D. (CSE)",
             "period": "Faculty Credentials",
             "grade": "csc",
-            "activities": "Department of CSE \u00b7 Teaching, Research & Student Mentorship"
+            "activities": "Department of CSE · Teaching, Research & Student Mentorship"
           }
         ],
         "certifications": [
@@ -709,7 +710,8 @@
         "usr-1797661281434"
       ],
       "connections": [
-        "usr-1797661281434"
+        "usr-1797661281434",
+        "usr-1797622390858"
       ],
       "connectionRequests": []
     },
@@ -721,12 +723,12 @@
       "branch": "CSE",
       "designation": "",
       "employeeId": "",
-      "cgpa": 8.0,
-      "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+      "cgpa": 8,
+      "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
       "passwordHash": "pbkdf2_sha256$51282e1fe059c118a3a2dcfbb4d9fd1b$a0b5394caf6fb6d5c4b950053a868f1ef7c168cc173dbca9fe2a5bd50c6ff628",
       "activeSessionId": "",
-      "lastLoginAt": "2026-12-19T05:34:14Z",
-      "lastDevice": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36",
+      "lastLoginAt": "2026-12-22T09:35:38.636Z",
+      "lastDevice": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36 Edg/159.",
       "profile": {
         "id": "usr-1797622390858",
         "name": "demo1",
@@ -739,7 +741,7 @@
         "resumeName": "",
         "avatarUrl": "/uploads/image-1797657610260-6c8d3839.jpg",
         "bannerUrl": "./images/institute.jpg",
-        "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+        "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
         "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
         "institution": "Akshaya College of Engineering & Technology (Autonomous)",
         "connections": 0,
@@ -759,7 +761,9 @@
           "description": "csc in the Department of CSE at Akshaya College of Engineering & Technology (TNEA 2763), mentoring engineering students in academics, research, and placement readiness.",
           "linkedinUrl": "https://acet.edu.in/in/usr-1797622342300"
         },
-        "dashboard": {},
+        "dashboard": {
+          "searchAppearances": 1
+        },
         "about": "Engineering undergraduate in CSE at Akshaya College of Engineering & Technology (TNEA 2763), focused on cloud architecture, software development, and placement readiness.",
         "services": [
           "Web Application Development",
@@ -772,7 +776,7 @@
             "company": "ACET Innovation & Cloud Lab",
             "type": "Internship",
             "period": "May 2026 - Jul 2026",
-            "location": "Coimbatore, Tamil Nadu \u00b7 On-site",
+            "location": "Coimbatore, Tamil Nadu · On-site",
             "desc": "Completed hands-on internship building full-stack web services, containerized deployments with Docker, and automated CI workflows.",
             "skills": [
               "Git",
@@ -786,7 +790,7 @@
           {
             "school": "Akshaya College of Engineering & Technology (An Autonomous Institution)",
             "degree": "B.E. / B.Tech. CSE",
-            "period": "2023 \u2013 2027",
+            "period": "2023 – 2027",
             "grade": "CGPA: 8.0",
             "activities": "ACET Coding & Cyber Club, Robotics & 3D Printing Lab, NSS"
           }
@@ -815,11 +819,11 @@
           "LinkedIn"
         ]
       },
-      "connections": [],
-      "connectionRequests": [
+      "connections": [
         "usr-1797622342300",
         "usr-1797661281434"
       ],
+      "connectionRequests": [],
       "following": [
         "usr-admin-1"
       ]
@@ -832,8 +836,8 @@
       "branch": "CSE",
       "designation": "",
       "employeeId": "",
-      "cgpa": 8.0,
-      "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+      "cgpa": 8,
+      "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
       "passwordHash": "pbkdf2_sha256$1eae5da0fa8b440d513c8833c5025bb6$ba49b815cbd929484688b1437014e26be093cdc5a7c3d99dd7485b0b35d8830c",
       "activeSessionId": "b3905bdd20ce4c8a4a2591e5105655d6",
       "lastLoginAt": "2026-12-19T06:22:15Z",
@@ -850,7 +854,7 @@
         "resumeName": "",
         "avatarUrl": "",
         "bannerUrl": "./images/institute.jpg",
-        "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+        "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
         "location": "madurai",
         "institution": "Akshaya College of Engineering & Technology (Autonomous)",
         "connections": 0,
@@ -865,7 +869,7 @@
             "role": "admin",
             "branch": "CSE",
             "designation": "",
-            "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "headline": "Training & Placement Cell · Akshaya College of Engineering & Technology (Autonomous)",
             "avatarUrl": "/uploads/image-1797593238040-6219a83a.jpg"
           },
           {
@@ -874,7 +878,7 @@
             "role": "staff",
             "branch": "CSE",
             "designation": "csc",
-            "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+            "headline": "csc · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
             "avatarUrl": "/uploads/image-1797624134603-4918cef6.jpg"
           }
         ],
@@ -896,7 +900,7 @@
               "id": "usr-admin-1",
               "name": "Placement Officer (ACET)",
               "role": "admin",
-              "headline": "Training & Placement Cell \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+              "headline": "Training & Placement Cell · Akshaya College of Engineering & Technology (Autonomous)",
               "avatarUrl": "/uploads/image-1797593238040-6219a83a.jpg",
               "viewedAt": "2026-12-19T06:38:09Z"
             }
@@ -917,7 +921,7 @@
             "company": "ACET Innovation & Cloud Lab",
             "type": "Internship",
             "period": "May 2026 - Jul 2026",
-            "location": "Coimbatore, Tamil Nadu \u00b7 On-site",
+            "location": "Coimbatore, Tamil Nadu · On-site",
             "desc": "Completed hands-on internship building full-stack web services, containerized deployments with Docker, and automated CI workflows.",
             "skills": [
               "Git",
@@ -931,7 +935,7 @@
           {
             "school": "Akshaya College of Engineering & Technology (An Autonomous Institution)",
             "degree": "B.E. / B.Tech. CSE",
-            "period": "2023 \u2013 2027",
+            "period": "2023 – 2027",
             "grade": "CGPA: 8.0",
             "activities": "ACET Coding & Cyber Club, Robotics & 3D Printing Lab, NSS"
           }
@@ -962,7 +966,8 @@
       },
       "connections": [
         "usr-1797622342300",
-        "usr-admin-1"
+        "usr-admin-1",
+        "usr-1797622390858"
       ],
       "connectionRequests": []
     }
@@ -973,7 +978,7 @@
     "pronouns": "",
     "email": "",
     "contactEmail": "arun211work@gmail.com",
-    "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+    "headline": "csc · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
     "location": "Kinathukadavu, Coimbatore, Tamil Nadu, India",
     "institution": "Akshaya College of Engineering & Technology (Autonomous)",
     "publicUrl": "acet.edu.in/in/usr-1797598782569",
@@ -1042,7 +1047,7 @@
         "role": "student",
         "branch": "CSE",
         "designation": "",
-        "headline": "B.E. CSE (Pre-Final Year) \u00b7 Akshaya College of Engineering & Technology",
+        "headline": "B.E. CSE (Pre-Final Year) · Akshaya College of Engineering & Technology",
         "avatarUrl": ""
       },
       {
@@ -1051,7 +1056,7 @@
         "role": "student",
         "branch": "CSE",
         "designation": "",
-        "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+        "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
         "avatarUrl": ""
       },
       {
@@ -1060,7 +1065,7 @@
         "role": "student",
         "branch": "CSE",
         "designation": "",
-        "headline": "B.E./B.Tech. CSE \u00b7 Akshaya College of Engineering & Technology",
+        "headline": "B.E./B.Tech. CSE · Akshaya College of Engineering & Technology",
         "avatarUrl": ""
       },
       {
@@ -1069,7 +1074,7 @@
         "role": "staff",
         "branch": "CSE",
         "designation": "csc",
-        "headline": "csc \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+        "headline": "csc · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
         "avatarUrl": ""
       },
       {
@@ -1078,7 +1083,7 @@
         "role": "staff",
         "branch": "CSE",
         "designation": "DSA",
-        "headline": "DSA \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+        "headline": "DSA · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
         "avatarUrl": ""
       },
       {
@@ -1087,7 +1092,7 @@
         "role": "staff",
         "branch": "CSE",
         "designation": "ece",
-        "headline": "ece \u00b7 Dept. of CSE \u00b7 Akshaya College of Engineering & Technology (Autonomous)",
+        "headline": "ece · Dept. of CSE · Akshaya College of Engineering & Technology (Autonomous)",
         "avatarUrl": ""
       }
     ],
